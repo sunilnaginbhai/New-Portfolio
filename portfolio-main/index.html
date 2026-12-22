@@ -3,105 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sunil Patel · Full-stack developer</title>
+  <title>Sunil Patel · Student full-stack developer</title>
   <meta name="description" content="Sunil Patel, computer engineering student in Gujarat, India. Explore my web apps, developer tools and AI projects built with React, TypeScript and Node.js.">
-  <meta name="theme-color" content="#f5f9ff">
+  <meta name="theme-color" content="#171816">
   <link rel="canonical" href="https://www.sunildev.me/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.sunildev.me/">
-  <meta property="og:title" content="Sunil Patel · Full-stack developer">
+  <meta property="og:title" content="Sunil Patel · Student full-stack developer">
   <meta property="og:description" content="From study planners to code maps, explore the web apps and developer tools I build in Gujarat, India.">
-  <meta property="og:image" content="https://www.sunildev.me/assets/images/code-glass.webp">
+  <meta property="og:image" content="https://www.sunildev.me/assets/images/sunil-portrait.webp">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="favicon_io/favicon.ico">
   <link rel="apple-touch-icon" href="favicon_io/apple-touch-icon.png">
-  <link rel="preload" href="Fonts/Gilroy-Bold.otf" as="font" type="font/otf" crossorigin>
+  <link rel="preload" href="Fonts/BigShoulders.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     try {
-      if (localStorage.getItem('portfolio-theme') === 'dark') document.documentElement.dataset.theme = 'dark'
-    } catch { /* Use the default theme when storage is disabled. */ }
+      const theme = localStorage.getItem('portfolio-theme') || localStorage.getItem('sunil-portfolio-theme');
+      if (theme === 'light') document.documentElement.dataset.theme = 'light';
+    } catch { /* Use the default palette. */ }
   </script>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
-    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
-    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
-    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13a9 9 0 1 1-10-10 7.5 7.5 0 0 0 10 10Z"/></symbol>
-    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
-    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
-    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></symbol>
-    <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.14c0 .3.21.67.8.55A11.5 11.5 0 0 0 12 .8Z"/></symbol>
-    <symbol id="linkedin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M3 1.5h18A1.5 1.5 0 0 1 22.5 3v18a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 21V3A1.5 1.5 0 0 1 3 1.5ZM5 9h3v10H5ZM6.5 4.3a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5ZM10 9v10h3v-5.3c0-3 3.5-3.1 3.5 0V19h3v-6.1c0-5.1-5.1-4.9-6.6-2.6V9Z"/></symbol>
-    <symbol id="leetcode" viewBox="0 0 24 24"><path stroke-width="2.7" d="m16 2-12 12a3.6 3.6 0 0 0 .5 4.5l2 2a5 5 0 0 0 7 0l2-2M8 10l1.8-1.8a5 5 0 0 1 7 0l1.5 1.5M11 14.5h10"/></symbol>
-  </svg>
-  <header class="header glass wrap">
-    <a class="brand" href="#top" aria-label="Sunil Patel home">SP<span>.</span></a>
-    <button class="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu" hidden><span></span><span></span></button>
-    <nav id="nav" aria-label="Main">
-      <a href="#top" aria-current="location">Home</a>
-      <a href="#work">Projects</a>
-      <a href="#about">About</a>
-      <a href="#skills">Skills</a>
-      <a href="#achievements">Certificates</a>
-    </nav>
-    <div class="controls">
-      <button class="theme" type="button" aria-label="Switch to dark mode" hidden>
-        <svg aria-hidden="true"><use href="#moon"/></svg><svg aria-hidden="true"><use href="#sun"/></svg>
-      </button>
-      <a class="button dark" href="#contact">Let’s talk <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  <header class="header">
+    <div class="wrap masthead">
+      <a class="brand" href="#top" aria-label="Sunil Patel home">SP<span>.</span></a>
+      <button class="menu" type="button" aria-controls="nav" aria-expanded="false" hidden>Menu</button>
+      <nav id="nav" aria-label="Main">
+        <a href="#top" aria-current="location">Home</a>
+        <a href="#work">Projects</a>
+        <a href="#about">About</a>
+        <a href="#practice">Practice</a>
+        <a href="#achievements">Certificates</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="theme" type="button" hidden>Light mode</button>
     </div>
   </header>
-
   <main id="main">
-    <section class="hero" id="top" aria-label="Introduction">
-      <div class="wrap intro">
-        <div class="intro-text">
-          <div class="availability"><span></span>Open to internships</div>
-          <h1>Sunil Patel<span>.</span></h1>
-          <p class="role">Full-stack developer</p>
-          <p class="bio">I’m a computer engineering student. I build web apps and developer tools with React, TypeScript and Node.js.</p>
-          <div class="actions">
-            <a class="button primary" href="#work">View projects <svg aria-hidden="true"><use href="#down"/></svg></a>
-            <a class="button glass" href="assets/files/Sunil_Patel_Resume_v2.pdf" download>Resume <svg aria-hidden="true"><use href="#download"/></svg></a>
-          </div>
-          <div class="social">
-            <a href="https://github.com/sunilnaginbhai" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="#github"/></svg></a>
-            <a href="https://www.linkedin.com/in/sunil-patel-5ab064384/" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true"><use href="#linkedin"/></svg></a>
-            <a href="https://leetcode.com/u/sunil_snp/" aria-label="LeetCode" title="LeetCode"><svg aria-hidden="true"><use href="#leetcode"/></svg></a>
-            <span class="location"><svg aria-hidden="true"><use href="#pin"/></svg> Gujarat, India <time hidden></time></span>
-          </div>
-        </div>
-        <div class="scene" aria-hidden="true">
-          <div class="orbit"></div>
-          <div class="float">
-            <img src="assets/images/code-glass.webp" width="1550" height="1240" alt="" fetchpriority="high">
-          </div>
-          <i class="sphere s1"></i><i class="sphere s2"></i><i class="sphere s3"></i>
-          <i class="star st1"></i><i class="star st2"></i>
+    <section class="wrap hero" id="top" aria-label="Introduction">
+      <div class="intro">
+        <p class="byline">Gujarat, India <time hidden></time></p>
+        <h1>Sunil Patel</h1>
+        <p class="role">Student full-stack developer</p>
+        <p class="lede">I study computer engineering in Modasa. Lately I’ve been building a study planner for exam season and a tool that maps how files in a codebase fit together.</p>
+        <div class="actions">
+          <a class="primary" href="#work">See my projects</a>
+          <a href="assets/files/Sunil_Patel_Resume_v2.pdf" download>Download resume</a>
         </div>
       </div>
+      <figure class="portrait">
+        <img src="assets/images/sunil-portrait.webp" width="768" height="1002" alt="Sunil Patel" fetchpriority="high">
+      </figure>
     </section>
-
-    <div class="wrap stack glass">
-      <span class="label">Tech stack</span>
-      <ul>
-        <li><img src="assets/images/tech-icons/reactjsIcon.svg" alt="">React</li>
-        <li><img src="assets/images/tech-icons/typescriptIcon.svg" alt="">TypeScript</li>
-        <li><svg viewBox="0 0 32 34" aria-hidden="true" class="node"><path d="M16 1 30 9v16l-14 8-14-8V9Z M12 11v12q0 5-6 2M25 14q0-3-4.5-3c-6 0-6 5-1 6l3 .5c5 1 3.5 6-1 6q-5.5 0-5.5-3.5"/></svg>Node.js</li>
-        <li><img src="assets/images/tech-icons/mongoIcon.svg" alt="">MongoDB</li>
-        <li><img src="assets/images/tech-icons/dockerIcon.svg" alt="">Docker</li>
-        <li><svg viewBox="0 0 32 32" aria-hidden="true" class="git"><rect width="23" height="23" x="4.5" y="4.5" rx="2.5" transform="rotate(45 16 16)" fill="#f45131" stroke="none"/><path stroke="white" d="m10 6 12 12M15 11v12"/><g fill="white" stroke="none"><circle cx="15" cy="11" r="2.5"/><circle cx="15" cy="23" r="2.5"/><circle cx="22" cy="18" r="2.5"/></g></svg>Git</li>
-      </ul>
-    </div>
-
-    <section id="work" class="wrap block">
+    <section class="wrap block" id="work">
       <div class="section-head">
-        <h2>Selected projects<span>.</span></h2>
-        <div class="filters glass" role="group" aria-label="Filter projects" hidden>
+        <h2>Selected work</h2>
+        <div class="filters" role="group" aria-label="Filter projects" hidden>
           <button type="button" data-filter="featured" aria-pressed="true">Featured</button>
           <button type="button" data-filter="fullstack" aria-pressed="false">Full-stack</button>
           <button type="button" data-filter="ai" aria-pressed="false">AI</button>
@@ -111,48 +71,48 @@
       </div>
       <p id="results" class="sr-only" role="status"></p>
       <div class="projects" id="gallery">
-        <article class="project glass" data-category="fullstack ai">
+        <article class="project" data-category="fullstack ai">
           <div class="preview">
             <img loading="lazy" src="assets/images/kyrix.webp" alt="Study plan with daily tasks and weekly progress">
           </div>
           <div class="details">
             <h3>KYRIX</h3>
-            <p>Turn class notes and free time into a study plan, then practise with quizzes and flashcards.</p>
+            <p>If I have half an hour before dinner, which topic should I revise? KYRIX takes your notes and available days and builds a timetable you can change.</p><p>The tutor uses the same material to make flashcards and practice questions.</p>
             <small>React · Node.js · MongoDB</small>
             <div class="links">
-              <a href="https://kyrix-1-0nf8.onrender.com/" aria-label="Open KYRIX demo">Live demo <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-              <a href="https://github.com/sunilnaginbhai/KYRIX" aria-label="KYRIX source code"><svg aria-hidden="true"><use href="#github"/></svg> Code</a>
+              <a href="https://kyrix-1-0nf8.onrender.com/" aria-label="Open KYRIX demo">Live site </a>
+              <a href="https://github.com/sunilnaginbhai/KYRIX" aria-label="KYRIX source code">Source code</a>
             </div>
           </div>
         </article>
-        <article class="project glass" data-category="fullstack">
+        <article class="project" data-category="fullstack">
           <div class="preview">
             <img loading="lazy" src="assets/images/cartograph.svg" alt="An example map of TypeScript file imports">
           </div>
           <div class="details">
             <h3>CartoGraph</h3>
-            <p>Trace imports in a JavaScript or TypeScript repo and see which dependencies the parser couldn’t resolve.</p>
+            <p>When I open an unfamiliar repository, I want to see where one file leads. CartoGraph follows JavaScript and TypeScript imports and draws the connections.</p><p>It lists unresolved imports separately, so you can see where the map ends.</p>
             <small>Next.js · TypeScript · ts-morph</small>
             <div class="links">
-              <a href="https://github.com/sunilnaginbhai/cartoGraph" aria-label="CartoGraph source code"><svg aria-hidden="true"><use href="#github"/></svg> Code</a>
+              <a href="https://github.com/sunilnaginbhai/cartoGraph" aria-label="CartoGraph source code">Source code</a>
             </div>
           </div>
         </article>
-        <article class="project glass" data-category="fullstack ai">
+        <article class="project" data-category="fullstack ai">
           <div class="preview">
             <img loading="lazy" src="assets/images/signalforge.webp" alt="Historical research dashboard with stock data and evidence checks">
           </div>
           <div class="details">
             <h3>SignalForge AI</h3>
-            <p>Check stock research against source passages and flag evidence published after a chosen date.</p>
+            <p>For the PromptWaves hackathon, I worked on a way to check historical stock research. Pick a date and the prototype flags any source published later.</p><p>You can also compare a claim with the exact passage it cites.</p>
             <small>React · TypeScript · Express</small>
             <div class="links">
-              <a href="https://signalforge-ai-sunil.onrender.com/" aria-label="Open SignalForge AI demo">Live demo <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-              <a href="https://github.com/sunilnaginbhai/SignalForge-AI" aria-label="SignalForge AI source code"><svg aria-hidden="true"><use href="#github"/></svg> Code</a>
+              <a href="https://signalforge-ai-sunil.onrender.com/" aria-label="Open SignalForge AI demo">Live site </a>
+              <a href="https://github.com/sunilnaginbhai/SignalForge-AI" aria-label="SignalForge AI source code">Source code</a>
             </div>
           </div>
         </article>
-        <article class="project glass" data-category="frontend ai">
+        <article class="project" data-category="frontend ai">
           <div class="preview">
             <img loading="lazy" src="assets/images/common/Resume-analyzer.webp" alt="Resume upload and application tracking screen">
           </div>
@@ -161,12 +121,12 @@
             <p>Compare a resume with a job description and get suggestions for the next draft.</p>
             <small>React · TypeScript · Puter.js</small>
             <div class="links">
-              <a href="https://ai-resume-analyzer-gamma-pied.vercel.app/" aria-label="Open AI Resume Analyzer demo">Live demo <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-              <a href="https://github.com/sunilnaginbhai/AI-Resume-Analyzer" aria-label="AI Resume Analyzer source code"><svg aria-hidden="true"><use href="#github"/></svg> Code</a>
+              <a href="https://ai-resume-analyzer-gamma-pied.vercel.app/" aria-label="Open AI Resume Analyzer demo">Live site </a>
+              <a href="https://github.com/sunilnaginbhai/AI-Resume-Analyzer" aria-label="AI Resume Analyzer source code">Source code</a>
             </div>
           </div>
         </article>
-        <article class="project glass" data-category="frontend">
+        <article class="project" data-category="frontend">
           <div class="preview">
             <img loading="lazy" src="assets/images/common/E-commerce-img.webp" alt="SkyMart product catalog and search">
           </div>
@@ -175,12 +135,12 @@
             <p>Browse a product catalog, narrow the results with filters and add items to a shopping cart.</p>
             <small>React · Vite</small>
             <div class="links">
-              <a href="https://sky-mart-e-commerce.vercel.app/" aria-label="Open SkyMart demo">Live demo <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-              <a href="https://github.com/sunilnaginbhai/SkyMart-E-commerce" aria-label="SkyMart source code"><svg aria-hidden="true"><use href="#github"/></svg> Code</a>
+              <a href="https://sky-mart-e-commerce.vercel.app/" aria-label="Open SkyMart demo">Live site </a>
+              <a href="https://github.com/sunilnaginbhai/SkyMart-E-commerce" aria-label="SkyMart source code">Source code</a>
             </div>
           </div>
         </article>
-        <article class="project glass" data-category="frontend">
+        <article class="project" data-category="frontend">
           <div class="preview">
             <img loading="lazy" src="assets/images/common/Productive-deshborde-img.webp" alt="Dashboard with weather, tasks and a focus timer">
           </div>
@@ -189,84 +149,122 @@
             <p>Plan the day with a task list, a daily planner and a Pomodoro timer in one place.</p>
             <small>JavaScript · HTML · CSS</small>
             <div class="links">
-              <a href="https://productive-deshborde.vercel.app/" aria-label="Open Productive Dashboard demo">Live demo <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-              <a href="https://github.com/sunilnaginbhai/Productive-Deshborde-" aria-label="Productive Dashboard source code"><svg aria-hidden="true"><use href="#github"/></svg> Code</a>
+              <a href="https://productive-deshborde.vercel.app/" aria-label="Open Productive Dashboard demo">Live site </a>
+              <a href="https://github.com/sunilnaginbhai/Productive-Deshborde-" aria-label="Productive Dashboard source code">Source code</a>
             </div>
           </div>
         </article>
-        <article class="project glass" data-category="frontend">
+        <article class="project" data-category="frontend">
           <div class="preview">
             <img loading="lazy" src="assets/images/common/ToLeves-web-img.webp" alt="Tea storefront with product photography">
           </div>
           <div class="details">
-            <h3>Tolvès</h3>
+            <h3>Tolvès web clone</h3>
             <p>A front-end study of a tea storefront, with responsive product layouts and scroll animations.</p>
             <small>JavaScript · HTML · CSS</small>
             <div class="links">
-              <a href="https://responsive-tooleves-project-web.vercel.app/" aria-label="Open Tolvès demo">Live demo <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-              <a href="https://github.com/sunilnaginbhai/responsive-tooleves-project-web-" aria-label="Tolvès source code"><svg aria-hidden="true"><use href="#github"/></svg> Code</a>
+              <a href="https://responsive-tooleves-project-web.vercel.app/" aria-label="Open Tolvès demo">Live site </a>
+              <a href="https://github.com/sunilnaginbhai/responsive-tooleves-project-web-" aria-label="Tolvès source code">Source code</a>
             </div>
           </div>
         </article>
       </div>
-      <button type="button" class="more button glass" aria-controls="gallery" aria-expanded="false" hidden>Show all projects</button>
+      <button type="button" class="more button" aria-controls="gallery" aria-expanded="false" hidden>Show all projects</button>
     </section>
 
-    <section class="wrap block" id="about">
-      <div class="about glass">
-        <div class="portrait"><img width="450" height="587" src="assets/images/sunil.webp" loading="lazy" alt="Sunil Patel"></div>
-        <div>
-          <h2>About me<span>.</span></h2>
-          <p>I study computer engineering at Government Engineering College, Modasa. I built KYRIX to help students decide what to study first when they have a pile of notes and only a few evenings left.</p>
-          <p>I’m also learning full-stack development with Sheryians Coding School’s Cohort 3.0 and practising data structures and algorithms on <a href="https://leetcode.com/u/sunil_snp/">LeetCode</a>.</p>
-          <a class="inline" href="assets/files/Sunil_Patel_Resume_v2.pdf">View resume <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <section class="wrap block split" id="about">
+      <h2>About me</h2>
+      <div>
+        <p class="lead">I started with layouts and animations. Now I’m more curious about what happens after someone clicks a button.</p>
+        <p>KYRIX receives a study plan in small pieces. What happens if the connection drops halfway through a task? I tested every possible split in a sample response and checked that the planner never adds a half-written task.</p>
+        <a href="https://github.com/sunilnaginbhai/KYRIX/blob/main/tests/records.test.mjs">Read the test on GitHub</a>
+      </div>
+    </section>
+    <section class="wrap block split" id="education">
+      <h2>Education</h2>
+      <div class="education">
+        <article>
+          <small>June 2025 – May 2029 (expected)</small>
+          <h3>B.E. in Computer Engineering</h3>
+          <p>Government Engineering College, Modasa<br>Gujarat Technological University</p>
+        </article>
+        <article>
+          <small>Cohort 3.0 · In progress</small>
+          <h3>Full-stack development</h3>
+          <p>Sheryians Coding School</p>
+        </article>
+      </div>
+    </section>
+    <section class="wrap block split" id="practice">
+      <h2>Practice</h2>
+      <div>
+        <p class="lead">I practise data structures and algorithms on LeetCode. On GitHub, I keep the projects where I try out what I’m learning.</p>
+        <figure class="snapshot">
+          <figcaption>LeetCode snapshot · 203 problems solved</figcaption>
+          <div aria-hidden="true" class="chart"><i></i><i></i><i></i></div>
+          <ul><li>101 easy</li><li>91 medium</li><li>11 hard</li></ul>
+        </figure>
+        <p>My highest contest rating was 1,670. My longest streak was 88 days.</p>
+        <div class="links">
+          <a href="https://leetcode.com/u/sunil_snp/">LeetCode profile</a>
+          <a href="https://github.com/sunilnaginbhai">GitHub activity</a>
         </div>
       </div>
     </section>
-
-    <section class="wrap block" id="skills">
-      <h2>Skills<span>.</span></h2>
-      <dl class="skills">
-        <div><dt>Frontend</dt><dd>React, Next.js, TypeScript, JavaScript, HTML, CSS, Tailwind</dd></div>
+    <section class="wrap block split" id="skills">
+      <h2>Skills</h2>
+      <dl>
+        <div><dt>Frontend</dt><dd>React, JavaScript, TypeScript, HTML, CSS, Vite</dd></div>
         <div><dt>Backend</dt><dd>Node.js, Express, REST APIs, MongoDB, MySQL</dd></div>
-        <div><dt>Programming</dt><dd>C++, Python, Java, SQL, data structures and algorithms</dd></div>
-        <div><dt>AI &amp; tooling</dt><dd>LLM APIs, retrieval-augmented generation, Git, Docker, GitHub Actions</dd></div>
+        <div><dt>Programming</dt><dd>C++, Python, Java, SQL</dd></div>
+        <div><dt>Tools</dt><dd>Git, Docker, GitHub Actions, Jest</dd></div>
+        <div><dt>Learning</dt><dd>Next.js, API design, caching and retrieval-augmented generation</dd></div>
       </dl>
     </section>
-
     <section class="wrap block" id="achievements">
-      <h2>Certificates<span>.</span></h2>
+      <h2 id="certificates">Certificates</h2>
       <div class="certificates">
-        <a class="glass" href="assets/images/certificates/Completion%20Certificate%20_%20SkillsBuild.pdf">
-          <span>IBM SkillsBuild</span>Applied Data Science with Python <svg aria-hidden="true"><use href="#arrow"/></svg>
+        <a href="assets/images/certificates/promptwaves.webp">
+          <img src="assets/images/certificates/promptwaves.webp" alt="PromptWaves certificate of participation for Sunil Patel" loading="lazy">
+          <small>PromptWaves · December 2026</small>
+          <h3>Signal in the Noise</h3>
         </a>
-        <a class="glass" href="https://www.hackerrank.com/certificates/iframe/79249cd999e4">
-          <span>HackerRank</span>Problem Solving (Basic) <svg aria-hidden="true"><use href="#arrow"/></svg>
+        <a href="assets/images/certificates/Completion%20Certificate%20_%20SkillsBuild.pdf">
+          <img src="assets/images/certificates/ibm.webp" alt="IBM SkillsBuild completion certificate for Sunil Patel" loading="lazy">
+          <small>IBM SkillsBuild · September 2026</small>
+          <h3>Applied Data Science with Python</h3>
         </a>
-        <a class="glass" href="assets/images/certificates/Google%20fund%20my%20crazy%20certificate%20Sunil%20Naginbhai%202.pdf">
-          <span>Google · Participation</span>Fund My Crazy: Build Night Edition <svg aria-hidden="true"><use href="#arrow"/></svg>
+        <a href="assets/images/certificates/Google%20fund%20my%20crazy%20certificate%20Sunil%20Naginbhai%202.pdf">
+          <img src="assets/images/certificates/google.webp" alt="Google Student Ambassador Program participation certificate for Sunil Naginbhai" loading="lazy">
+          <small>Google · August 2026</small>
+          <h3>Fund My Crazy: Build Night Edition</h3>
         </a>
       </div>
+      <div class="verification">
+        <h3>HackerRank · Problem Solving (Basic)</h3>
+        <a href="https://www.hackerrank.com/certificates/iframe/79249cd999e4">Verify certificate</a>
+      </div>
     </section>
-
     <section id="contact" class="wrap block">
-      <div class="contact glass">
-        <h2>Let’s talk<span>.</span></h2>
+      <div class="contact">
+        <h2>Get in touch</h2>
         <div class="email">
           <a href="mailto:sunilnaginbhai@gmail.com">sunilnaginbhai@gmail.com</a>
-          <button type="button" aria-label="Copy email address" title="Copy email address" hidden><svg aria-hidden="true"><use href="#copy"/></svg></button>
+          <button type="button" aria-label="Copy email address" title="Copy email address" hidden>Copy email</button>
         </div>
         <span role="status" id="feedback"></span>
         <div class="links">
-          <a href="https://github.com/sunilnaginbhai">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a href="https://www.linkedin.com/in/sunil-patel-5ab064384/">LinkedIn <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="https://github.com/sunilnaginbhai">GitHub </a>
+          <a href="https://www.linkedin.com/in/sunil-patel-5ab064384/">LinkedIn</a>
+          <a href="https://leetcode.com/u/sunil_snp/">LeetCode</a>
+          <a href="assets/files/Sunil_Patel_Resume_v2.pdf" download>Download resume</a>
         </div>
       </div>
     </section>
   </main>
   <footer class="wrap">
     <span>© 2026 Sunil Patel</span>
-    <a href="#top">Back to top <svg aria-hidden="true"><use href="#down"/></svg></a>
+    <a href="#top">Back to top</a>
   </footer>
 </body>
 </html>
