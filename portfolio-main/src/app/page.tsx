@@ -114,8 +114,8 @@ export default function Home() {
           <div><h3>Sheryians Coding School</h3><p>Student, Cohort 3.0</p></div>
           <ArrowUpRight size={16}/>
         </a>
-        <div className="study">
-          <span aria-hidden className="initials">C.N.</span>
+        <div className="study school">
+          <Image src="/assets/images/featured/cn-logo-en.webp" width={290} height={80} alt="C. N. Vidyalaya logo"/>
           <div><h3>C. N. Vidyalaya, Kapadvanj</h3><p>Completed 12th standard</p></div>
         </div>
       </Section>

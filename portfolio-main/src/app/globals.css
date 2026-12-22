@@ -180,12 +180,15 @@ footer::before { content:""; position:absolute; inset:65px -16px 0; background:r
 .dark .graduate strong { color:#ffacaa }
 .study { display:flex; align-items:center; padding:20px 0; gap:16px }
 .study+.study { border-top:1px dashed var(--edge) }
-.study img,.initials { flex:none; border-radius:9px; width:54px; height:54px; background:white; object-fit:contain }
+.study img { flex:none; border-radius:9px; width:54px; height:54px; background:white; object-fit:contain }
 .study img:first-child[src$=".png"] { padding:3px }
 .study svg { margin-left:auto }
 .study p { font-size:13px }
 .study:hover:is(a) h3 { color:var(--focus) }
-.initials { background:var(--panel); border:1px solid var(--edge); display:grid; place-items:center; font:600 17px Georgia,serif }
+.study.school img { width:162px; height:auto; padding:5px; border:1px solid var(--edge) }
+@media(max-width:520px) {
+  .study.school { flex-direction:column; align-items:flex-start }
+}
 .showcase { padding:4% 6% 14px; background:linear-gradient(135deg,#e0e8f1,#acbcd4); border-radius:12px 12px 0 0 }
 .showcase.puls-cli { background:linear-gradient(145deg,#194347,#0c222a) }
 .dark .showcase.zevyq { background:linear-gradient(140deg,#536079,#273143) }
@@ -207,7 +210,7 @@ footer::before { content:""; position:absolute; inset:65px -16px 0; background:r
 @media(max-width:640px) {
   .graduate strong { display:block; margin:0 }
   .study { gap:11px }
-  .study img,.initials { width:43px; height:43px }
+  .study img { width:43px; height:43px }
   .showcase { padding:10px }
   .view-tabs { margin-top:10px }
   .open-shot>svg { top:5px; right:5px; height:24px; width:24px; padding:5px }

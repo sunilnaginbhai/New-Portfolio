@@ -53,7 +53,7 @@ function Status({data, online}:{data:Activity; online:boolean}) {
 
 function Calendar({data, unit}:{data:Activity; unit:"contribution"|"submission"}) {
   const frame = useRef<HTMLDivElement>(null);
-  const scroll = useRef<HTMLDivElement>(null);
+  const [rows, setRows] = useState(1);
   const tooltip = useRef<HTMLDivElement>(null);
   const {counts,levels} = data;
   const start = Date.parse(data.start);
@@ -61,11 +61,17 @@ function Calendar({data, unit}:{data:Activity; unit:"contribution"|"submission"}
   const weeks = Math.ceil(counts.length/7);
   const total = counts.reduce((a,b)=>a+b,0);
 
+  // Wrap complete weeks so each row still starts on Sunday.
+  const columns = Math.ceil(weeks / rows);
   useEffect(()=>{
-    const grid = scroll.current!;
-    grid.scrollLeft = grid.scrollWidth;
-    hide();
-  },[start,last]);
+    const observer = new ResizeObserver(([entry])=>{
+      const width = entry.contentRect.width;
+      setRows(width < 460 ? 3 : width < 650 ? 2 : 1);
+    });
+    observer.observe(frame.current!);
+    return ()=>observer.disconnect();
+  },[]);
+  useEffect(hide,[rows,start,last]);
 
   function hide() {
     tooltip.current!.hidden = true;
@@ -74,12 +80,12 @@ function Calendar({data, unit}:{data:Activity; unit:"contribution"|"submission"}
   function inspect(cell:HTMLButtonElement) {
     const box = frame.current!.getBoundingClientRect();
     const rect = cell.getBoundingClientRect();
-    const grid = scroll.current!.getBoundingClientRect();
-    if (rect.right <= grid.left || rect.left >= grid.right) return hide();
     const tip = tooltip.current!;
     tip.textContent = cell.getAttribute("aria-label");
     tip.style.left = "clamp(111px,"+(rect.left-box.left+rect.width/2)+"px,100% - 111px)";
-    tip.style.top = rect.top-box.top+"px";
+    const below = rect.top < 42;
+    tip.classList.toggle("below",below);
+    tip.style.top = (below ? rect.bottom : rect.top)-box.top+"px";
     tip.hidden = false;
   }
 
@@ -89,7 +95,7 @@ function Calendar({data, unit}:{data:Activity; unit:"contribution"|"submission"}
     if (!(event.key in destinations)) return;
     event.preventDefault();
     const next = Math.min(last,Math.max(0,destinations[event.key]));
-    const cell = scroll.current!.querySelectorAll("button")[next];
+    const cell = frame.current!.querySelectorAll("button")[next];
     cell.scrollIntoView({inline:"nearest",block:"nearest"});
     cell.focus({preventScroll:true});
   }
@@ -100,33 +106,35 @@ function Calendar({data, unit}:{data:Activity; unit:"contribution"|"submission"}
       <span>{date.format(start)} – {date.format(start+last*day)}</span>
     </figcaption>
     <div className="calendar-frame" ref={frame} onPointerLeave={e=>{ if (e.pointerType==="mouse") hide(); }}>
-      <div className="weekdays" aria-hidden><span>Mon</span><span>Wed</span><span>Fri</span></div>
-      <div className="calendar-scroll" ref={scroll} onScroll={e=>{
-        const cell = e.currentTarget.querySelector<HTMLButtonElement>("button:focus");
-        if (cell) inspect(cell);
-        else hide();
-      }}>
-        <div className="calendar-inner">
-          <div className="months" aria-hidden>
-            {Array.from({length:weeks-1},(_,w)=>{
-              const sunday = start+w*7*day;
-              return new Date(sunday).getUTCDate()<=7 &&
-                <span key={w} style={{left:w*100/weeks+"%"}}>{month.format(sunday)}</span>;
-            })}
-          </div>
-          <div className="days" role="group" aria-label={"Daily "+unit+"s. Use arrow keys to explore."}
-            style={{gridTemplateColumns:"repeat("+weeks+",1fr)"}}>
-            {counts.map((count,i)=>{
+      {Array.from({length:rows},(_,row)=>{
+        const first = row * columns * 7;
+        const end = Math.min(first + columns*7, counts.length);
+        const firstDate = start+first*day;
+        return <div className="calendar-strip" key={row}>
+          <div className="weekdays" aria-hidden><span>Mon</span><span>Wed</span><span>Fri</span></div>
+          <div className="calendar-inner">
+            <div className="months" aria-hidden>
+              {Array.from({length:columns-1},(_,w)=>{
+                const sunday = firstDate+w*7*day;
+                if (first+w*7 >= end || new Date(sunday).getUTCDate()>7) return null;
+                return <span key={w} style={{left:w*100/columns+"%"}}>{month.format(sunday)}</span>;
+              })}
+            </div>
+            <div className="days" role="group" aria-label={"Daily "+unit+"s from "+date.format(firstDate)+". Use arrow keys to explore."}
+              style={{gridTemplateColumns:"repeat("+columns+",minmax(0,1fr))"}}>
+              {counts.slice(first,end).map((count,offset)=>{
+              const i = first+offset;
               const label = number(count)+" "+unit+(count===1?"":"s")+" on "+date.format(start+i*day);
               return <button key={i} aria-label={label} tabIndex={i===last?0:-1}
                 data-level={levels?.[i] ?? (count===0 ? 0 : count<=2 ? 1 : count<=4 ? 2 : count<=7 ? 3 : 4)}
                 onPointerEnter={e=>{ if (e.pointerType==="mouse") inspect(e.currentTarget); }} onClick={e=>inspect(e.currentTarget)}
                 onFocus={e=>inspect(e.currentTarget)} onBlur={hide}
                 onKeyDown={e=>navigate(e,i)}/>;
-            })}
+              })}
+            </div>
           </div>
-        </div>
-      </div>
+        </div>;
+      })}
       <div className="day-tip" role="tooltip" hidden ref={tooltip}/>
     </div>
     <div className="activity-row">
