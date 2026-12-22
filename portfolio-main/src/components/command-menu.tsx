@@ -3,6 +3,7 @@
 import { useRef, useEffect, useState } from "react";
 import { Search, X, Copy, Check } from "lucide-react";
 import { sections, portfolio } from "~/portfolio.config";
+import { skills } from "@/data/skills";
 import { projectsData } from "@/data/projectsData";
 
 const keywords:Record<string,string>={
@@ -12,6 +13,7 @@ const keywords:Record<string,string>={
 };
 const commands = [
   ...sections.map(s=>({...s,kind:"Section",tags:keywords[s.href]||""})),
+  ...skills.map(group=>({name:group.title,href:"#"+group.id,kind:"Skills",tags:group.items.join(" ")})),
   ...projectsData.map(p=>({name:p.title,href:"/projects/"+p.slug+"/",kind:"Project",tags:p.tech.join(" ")})),
   {name:"Resume",href:portfolio.resume,kind:"PDF",tags:"cv"},
   {name:"Send an email",href:"mailto:"+portfolio.email,kind:"Contact",tags:"mail"},

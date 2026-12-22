@@ -1,6 +1,8 @@
 import Image from "next/image";
-import { ArrowUpRight, Mail, FileText } from "lucide-react";
-import { SiGithub, SiLeetcode, SiCodeforces } from "react-icons/si";
+import { ArrowUpRight, Mail, FileText, School, Layers } from "lucide-react";
+import { skills } from "@/data/skills";
+import type { IconType } from "react-icons";
+import { SiHtml5, SiCss, SiJavascript, SiTypescript, SiReact, SiNextdotjs, SiTailwindcss, SiBootstrap, SiRedux, SiVite, SiReactrouter, SiGithub, SiLeetcode, SiCodeforces } from "react-icons/si";
 import { FaLinkedin } from "react-icons/fa6";
 import { portfolio, links } from "~/portfolio.config";
 import { Scenes } from "@/components/Scenes";
@@ -12,12 +14,11 @@ import { ProjectsGrid } from "@/components/ProjectsGrid";
 import SoftPillButton from "@/components/pixel-perfect/soft-pill-button";
 
 const profiles = { GitHub:SiGithub, LinkedIn:FaLinkedin, LeetCode:SiLeetcode, Codeforces:SiCodeforces };
-const skills = [
-  ["Languages","C++","JavaScript","TypeScript","Python","SQL","Java"],
-  ["Frontend","React","Next.js","HTML","CSS","Tailwind","Vite"],
-  ["Backend & data","Node.js","Express","REST APIs","MongoDB","MySQL"],
-  ["Tools","Git","GitHub Actions","Docker","Jest","Postman"],
-];
+const frontendIcons:Record<string,IconType> = {
+  HTML:SiHtml5, CSS:SiCss, JavaScript:SiJavascript, TypeScript:SiTypescript,
+  React:SiReact, "Next.js":SiNextdotjs, "Tailwind CSS":SiTailwindcss, Bootstrap:SiBootstrap,
+  Redux:SiRedux, Vite:SiVite, "React Router":SiReactrouter
+};
 const certificates = [
   ["promptwaves","PromptWaves","Signal in the Noise · Participation","promptwaves.webp"],
   ["ibm","IBM SkillsBuild","Applied Data Science with Python","Completion%20Certificate%20_%20SkillsBuild.pdf"],
@@ -87,8 +88,12 @@ export default function Home() {
         <a className="entry" href="/projects/signalforge/"><div><h3>PromptWaves 2026</h3><p>SignalForge AI · Signal in the Noise</p></div><ArrowUpRight size={17}/></a>
       </Section>
       <Section id="skills" title="Skills">
-        {skills.map(([group,...list])=><div key={group} className="skills reveal">
-          <h3>{group}</h3>{list.map(item=><span key={item}>{item}</span>)}
+        {skills.map(({id,title,items})=><div key={id} id={id} tabIndex={-1} className="skills reveal">
+          <h3>{title}</h3>
+          <ul>{items.map(item=>{
+            const Icon = frontendIcons[item] ?? Layers;
+            return <li key={item}>{id==="frontend" && <Icon aria-hidden="true" size={22}/>}{item}</li>;
+          })}</ul>
         </div>)}
       </Section>
       <Section id="projects" title="Projects">
@@ -120,6 +125,7 @@ export default function Home() {
           <ArrowUpRight size={16}/>
         </a>
         <div className="study school">
+          <span className="school-icon" aria-hidden="true"><School size={26}/></span>
           <div><h3>C. N. Vidyalaya, Kapadvanj</h3><p>Completed 12th standard</p></div>
         </div>
       </Section>
