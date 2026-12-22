@@ -4,23 +4,24 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { CurrentTime } from "./CurrentTime";
 import { BannerParticles } from "./BannerParticles";
-import { ChevronDown, Pause, Play } from "lucide-react";
 
-const scenes = ["Auto","Daylight","Sunset","Moonlight","Aurora"];
+
+const scenes = ["Daylight","Sunset","Moonlight","Aurora"];
 export function Scenes() {
   const [scene,choose] = useState("Auto");
-  const [paused,pause] = useState(false);
   const glow = useRef<HTMLDivElement>(null);
   useEffect(()=>{
-    try {
-      const saved = localStorage.getItem("banner-scene");
-      if (saved && scenes.includes(saved)) choose(saved);
-      pause(localStorage.getItem("still")==="true");
-    } catch {}
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const timer = window.setInterval(()=>{
+      if (document.hidden || reduced.matches) return;
+      choose(current=>{
+        const index = current==="Auto" ? (document.documentElement.classList.contains("dark") ? 2 : 0) : scenes.indexOf(current);
+        return scenes[(index+1)%scenes.length];
+      });
+    },12000);
+    return ()=>window.clearInterval(timer);
   },[]);
   useEffect(()=>{
-    document.body.toggleAttribute("data-still",paused);
-    if (paused) return;
     const allowed = matchMedia("(pointer:fine) and (prefers-reduced-motion:no-preference)");
     const node = glow.current!;
     let frame=0;
@@ -42,7 +43,7 @@ export function Scenes() {
       window.removeEventListener("pointermove",track);
       document.documentElement.removeEventListener("pointerleave",leave);
     };
-  },[paused]);
+  },[]);
   return <>
     <div className="cursor-light" ref={glow} aria-hidden/>
     <div className="banner ruled" data-scene={scene}>
@@ -52,16 +53,6 @@ export function Scenes() {
         <div className="sky"/>
       </div>
       <BannerParticles/>
-      <div className="scene-tools">
-        <label>Scene <select aria-label="Banner scene" value={scene} onChange={e=>{
-          choose(e.target.value);
-          try {localStorage.setItem("banner-scene",e.target.value)} catch {}
-        }}>{scenes.map(s=><option key={s}>{s}</option>)}</select><ChevronDown size={13}/></label>
-        <button aria-label={paused?"Resume effects":"Pause effects"} onClick={()=>{
-          pause(!paused);
-          try {localStorage.setItem("still",String(!paused))} catch {}
-        }}>{paused?<Play size={14}/>:<Pause size={14}/>}</button>
-      </div>
       <div className="clock" title="Local time in Gujarat, India"><CurrentTime/></div>
     </div>
   </>;

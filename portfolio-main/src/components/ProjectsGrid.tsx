@@ -21,7 +21,7 @@ export function Showcase({project}:{project:Project}) {
       window.clearInterval(timer);
       if (entry.intersectionRatio < .55) return;
       timer = window.setInterval(()=>{
-        if (document.hidden || motion.matches || document.body.hasAttribute("data-still")
+        if (document.hidden || motion.matches
           || el.matches(":hover,:focus-within") || document.querySelector("dialog[open]")) return;
         setView(current=>1-current);
       },5500);

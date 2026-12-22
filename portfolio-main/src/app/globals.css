@@ -227,24 +227,14 @@ footer::before { content:""; position:absolute; inset:65px -16px 0; background:r
 .sky::after { background:radial-gradient(ellipse 47% 17% at 45% 37%,#54ffd795,transparent),radial-gradient(ellipse 50% 21% at 62% 26%,#814cee9c,transparent); mix-blend-mode:screen; animation:ribbons 8s ease-in-out infinite alternate }
 @keyframes ribbons { from { transform:rotate(-12deg) } to { transform:translate(8%,4%) rotate(6deg) } }
 [data-scene=Sunset] .sky::before,[data-scene=Aurora] .sky::after { opacity:1 }
-.scene-tools { position:absolute; z-index:7; left:10px; bottom:10px; display:flex; gap:6px; color:white; font-size:12px }
-.scene-tools label,.scene-tools button { display:flex; align-items:center; justify-content:center; padding:0 10px; height:34px; background:#111926bf; border:1px solid #ffffff45; border-radius:9px; backdrop-filter:blur(10px) }
-.scene-tools label { position:relative; color:#d7dbe3; gap:5px }
-.scene-tools select { appearance:none; color:white; font-weight:600; cursor:pointer; padding-right:14px; height:100%; background:transparent }
-.scene-tools option { background:#151d2b; color:white }
-.scene-tools label svg { position:absolute; right:9px; pointer-events:none }
 .cursor-light { position:fixed; pointer-events:none; z-index:45; opacity:0; top:0; left:0; transition:opacity .25s }
 .cursor-light::before,.cursor-light::after { content:""; position:absolute; transform:translate(-50%,-50%); border-radius:50% }
 .cursor-light::before { width:360px; height:360px; background:radial-gradient(#609fe919,transparent 70%) }
 .cursor-light::after { width:19px; height:19px; border:1px solid #6796d38c; transition:width .2s,height .2s,background .2s }
 .cursor-light.over::after { width:34px; height:34px; background:#609fe918 }
 body { transition:color .4s,background-color .65s }
-body[data-still] :is(.landscape img,.weather i,.sky::after) { animation-play-state:paused }
 @media (prefers-reduced-motion:reduce),(pointer:coarse) { .cursor-light { display:none } }
-@media (prefers-reduced-motion:reduce) { .scene-tools button { display:none } }
 @media (max-width:390px) {
-  .scene-tools label { font-size:0; gap:0; padding:0 7px }
-  .scene-tools select { font-size:12px }
   .clock { right:6px }
 }
 .finder { width:min(94vw,540px); max-height:min(78dvh,520px,var(--available,100dvh)); overflow:hidden; border-radius:16px; box-shadow:0 24px 90px #0004 }

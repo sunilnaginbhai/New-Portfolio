@@ -24,7 +24,7 @@ Open http://localhost:3000. Run `npm run typecheck` and `npm run build` to verif
 - Static hosting and plain Next development use the dated snapshots in [src/data](portfolio-main/src/data) when the endpoints are unavailable. Run `vercel dev` to include the functions locally. Update the usernames in the functions and snapshots too if you change accounts.
 - Place images and documents under [public](portfolio-main/public).
 
-The scene picker remembers the selected lighting independently of the automatic season. The command menu opens with Ctrl+K or Cmd+K. Reduced motion turns off smooth scrolling, card stacking and scroll effects.
+The banner cycles through daylight, sunset, moonlight and aurora every 12 seconds while the tab is visible. Reduced motion keeps the banner still. The command menu opens with Ctrl+K or Cmd+K. Reduced motion turns off smooth scrolling, card stacking and scroll effects.
 
 ## Credits
 
