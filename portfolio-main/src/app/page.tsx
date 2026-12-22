@@ -1,8 +1,7 @@
 import Image from "next/image";
-import { ArrowUpRight, Mail, FileText, School, Layers } from "lucide-react";
+import { ArrowUpRight, Mail, FileText, School } from "lucide-react";
 import { skills } from "@/data/skills";
-import type { IconType } from "react-icons";
-import { SiHtml5, SiCss, SiJavascript, SiTypescript, SiReact, SiNextdotjs, SiTailwindcss, SiBootstrap, SiRedux, SiVite, SiReactrouter, SiGithub, SiLeetcode, SiCodeforces } from "react-icons/si";
+import { SiGithub, SiLeetcode, SiCodeforces } from "react-icons/si";
 import { FaLinkedin } from "react-icons/fa6";
 import { portfolio, links } from "~/portfolio.config";
 import { Scenes } from "@/components/Scenes";
@@ -14,11 +13,6 @@ import { ProjectsGrid } from "@/components/ProjectsGrid";
 import SoftPillButton from "@/components/pixel-perfect/soft-pill-button";
 
 const profiles = { GitHub:SiGithub, LinkedIn:FaLinkedin, LeetCode:SiLeetcode, Codeforces:SiCodeforces };
-const frontendIcons:Record<string,IconType> = {
-  HTML:SiHtml5, CSS:SiCss, JavaScript:SiJavascript, TypeScript:SiTypescript,
-  React:SiReact, "Next.js":SiNextdotjs, "Tailwind CSS":SiTailwindcss, Bootstrap:SiBootstrap,
-  Redux:SiRedux, Vite:SiVite, "React Router":SiReactrouter
-};
 const certificates = [
   ["promptwaves","PromptWaves","Signal in the Noise · Participation","promptwaves.webp"],
   ["ibm","IBM SkillsBuild","Applied Data Science with Python","Completion%20Certificate%20_%20SkillsBuild.pdf"],
@@ -90,10 +84,7 @@ export default function Home() {
       <Section id="skills" title="Skills">
         {skills.map(({id,title,items})=><div key={id} id={id} tabIndex={-1} className="skills reveal">
           <h3>{title}</h3>
-          <ul>{items.map(item=>{
-            const Icon = frontendIcons[item] ?? Layers;
-            return <li key={item}>{id==="frontend" && <Icon aria-hidden="true" size={22}/>}{item}</li>;
-          })}</ul>
+          {items.map(item=><span key={item}>{item}</span>)}
         </div>)}
       </Section>
       <Section id="projects" title="Projects">
