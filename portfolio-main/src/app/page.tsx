@@ -9,7 +9,6 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { CommandMenu, CopyEmail } from "@/components/command-menu";
 import { RightNavbar } from "@/components/RightNavbar";
 import { GithubGraph, LeetCodeActivity } from "@/components/GithubGraph";
-import { ExperienceList } from "@/components/ExperienceList";
 import { ProjectsGrid } from "@/components/ProjectsGrid";
 import SoftPillButton from "@/components/pixel-perfect/soft-pill-button";
 
@@ -26,7 +25,7 @@ const certificates = [
   ["google","Google","Fund My Crazy: Build Night Edition","Google%20fund%20my%20crazy%20certificate%20Sunil%20Naginbhai%202.pdf"],
   ["hackerrank","HackerRank","Problem Solving (Basic)","https://www.hackerrank.com/certificates/79249cd999e4"],
 ];
-const statement = "I built KYRIX around one question. If I have half an hour to study tonight, where should I start?";
+const statement = "I built two ways to work with AI. Zevyq keeps conversations together by project. Puls runs in my terminal.";
 
 function Section({id,title,children}:{id:string;title:string;children:React.ReactNode}) {
   return <section id={id} tabIndex={-1}>
@@ -41,8 +40,8 @@ export default function Home() {
     <RightNavbar />
     <main className="sheet" id="top" tabIndex={-1}>
       <div className="banner ruled">
-        <Image src="/banner-light.jpg" fill alt="" className="object-cover dark:hidden" preload/>
-        <Image src="/banner-dark.jpg" fill alt="" className="object-cover hidden dark:block" preload/>
+        <Image src="/banner-light.jpg" fill alt="" className="object-cover daylight" preload/>
+        <Image src="/banner-dark.jpg" fill alt="" className="object-cover night" preload/>
         <BannerParticles/>
         <div className="clock" title="Local time in Gujarat, India"><CurrentTime /></div>
       </div>
@@ -56,16 +55,21 @@ export default function Home() {
 
       <div className="intro">
         <p>{portfolio.tagline}. I study computer engineering at Government Engineering College, Modasa.</p>
+        <a className="graduate" href="https://www.aspireleaders.org/program/aspire-leaders-program/">
+          <Image src="/assets/images/featured/aspire.png" alt="" width={34} height={34}/>
+          <span>Aspire Leaders Program (ALP) <strong>2026 Graduate</strong></span>
+          <ArrowUpRight size={15}/>
+        </a>
         <ul>
           <li>I build web apps with React, TypeScript and Node.js.</li>
-          <li>My latest projects include <a href="/projects/kyrix/">KYRIX</a>, a study planner, and <a href="/projects/cartograph/">CartoGraph</a>, a tool for exploring code.</li>
+          <li>My latest projects are <a href="/projects/zevyq/">Zevyq</a> and <a href="/projects/puls-cli/">Puls-CLI Agent</a>.</li>
           <li>I practise algorithms in C++ on LeetCode and Codeforces.</li>
         </ul>
         <div className="actions">
           <SoftPillButton as="a" href={portfolio.resume} target="_blank" rel="noreferrer" variant="primary"><FileText/>View resume</SoftPillButton>
           <SoftPillButton as="a" href={"mailto:"+portfolio.email}><Mail/>Send an email</SoftPillButton>
         </div>
-        <p className="social-label">Here are my <b>socials</b></p>
+        <div className="mt-3" />
         <div className="actions">
           {(Object.keys(profiles) as (keyof typeof profiles)[]).map(name=>{
             const Icon = profiles[name];
@@ -76,15 +80,6 @@ export default function Home() {
         </div>
       </div>
 
-      <Section id="experience" title="Experience"><ExperienceList/></Section>
-      <Section id="projects" title="Projects">
-        <p className="statement">{statement.split(" ").map((word,i)=><span key={i}>{word} </span>)}</p>
-        <ProjectsGrid/>
-      </Section>
-      <Section id="hackathons" title="Hackathons">
-        <a className="entry" href="/projects/kyrix/"><div><h3>Ryze Hacks 2026</h3><p>KYRIX · Student Wellbeing &amp; Productivity</p></div><ArrowUpRight size={17}/></a>
-        <a className="entry" href="/projects/signalforge/"><div><h3>PromptWaves 2026</h3><p>SignalForge AI · Signal in the Noise</p></div><ArrowUpRight size={17}/></a>
-      </Section>
       <Section id="github" title="GitHub Activity"><GithubGraph/></Section>
       <Section id="dsa" title="DSA &amp; Competitive Programming">
         <LeetCodeActivity/>
@@ -93,17 +88,38 @@ export default function Home() {
           <ArrowUpRight size={17}/>
         </a>
       </Section>
+      <Section id="hackathons" title="Hackathons">
+        <a className="entry" href="/projects/kyrix/"><div><h3>Ryze Hacks 2026</h3><p>KYRIX · Student Wellbeing &amp; Productivity</p></div><ArrowUpRight size={17}/></a>
+        <a className="entry" href="/projects/signalforge/"><div><h3>PromptWaves 2026</h3><p>SignalForge AI · Signal in the Noise</p></div><ArrowUpRight size={17}/></a>
+      </Section>
       <Section id="skills" title="Skills">
         {skills.map(([group,...list])=><div key={group} className="skills reveal">
           <h3>{group}</h3>{list.map(item=><span key={item}>{item}</span>)}
         </div>)}
       </Section>
-      <Section id="education" title="Education">
-        <h3>B.E. in Computer Engineering</h3>
-        <p>Government Engineering College, Modasa<br/>Gujarat Technological University</p>
-        <p className="meta mt-2">June 2025 – May 2029 (expected)</p>
+      <Section id="projects" title="Projects">
+        <p className="statement">{statement.split(" ").map((word,i)=><span key={i}>{word} </span>)}</p>
+        <ProjectsGrid/>
       </Section>
-      <Section id="certificates" title="Certificates">
+      <Section id="education" title="Education">
+        <a className="study" href="https://www.gecmodasa.ac.in/">
+          <Image src="/assets/images/featured/collegelogo.png" width={54} height={54} alt=""/>
+          <div><h3>Government Engineering College, Modasa</h3>
+            <p>B.E. in Computer Engineering · Gujarat Technological University</p>
+            <p className="meta">June 2025 – May 2029 (expected)</p></div>
+          <ArrowUpRight size={16}/>
+        </a>
+        <a className="study" href="https://sheryians.com/courses/69aaf85ed2c69a507ba793ad">
+          <Image src="/assets/images/featured/coding.webp" width={54} height={54} alt=""/>
+          <div><h3>Sheryians Coding School</h3><p>Student, Cohort 3.0</p></div>
+          <ArrowUpRight size={16}/>
+        </a>
+        <div className="study">
+          <span aria-hidden className="initials">C.N.</span>
+          <div><h3>C. N. Vidyalaya, Kapadvanj</h3><p>Completed 12th standard</p></div>
+        </div>
+      </Section>
+      <Section id="certificates" title="Certifications">
         <div className="certificates">
           {certificates.map(([id,name,description,file])=>
             <a key={id} className="reveal" href={file.startsWith("https://") ? file : "/assets/images/certificates/"+file} target="_blank" rel="noreferrer">

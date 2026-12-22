@@ -25,7 +25,6 @@ export const links = {
 };
 
 export const sections = [
-  ["experience","Experience"], ["projects","Projects"], ["hackathons","Hackathons"],
-  ["github","GitHub"], ["dsa","DSA / CP"], ["skills","Skills"], ["education","Education"],
-  ["certificates","Certificates"], ["contact","Contact"],
+  ["github","GitHub"], ["dsa","DSA / CP"], ["hackathons","Hackathons"], ["skills","Skills"],
+  ["projects","Projects"], ["education","Education"], ["certificates","Certifications"], ["contact","Contact"],
 ].map(([id,name]) => ({ name, href: "#" + id }));

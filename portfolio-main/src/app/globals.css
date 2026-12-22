@@ -64,13 +64,9 @@ h3,strong { font-weight:650; color:var(--ink); letter-spacing:-.02em }
 .section-body p,.sub p { color:var(--copy) }
 .muted,.meta,.section-body .meta { color:var(--muted) }
 .meta { font:12px/1.6 var(--font-mono) }
-#experience .section-body,#hackathons .section-body { padding:0 }
-summary,.entry { display:flex; align-items:center; gap:13px; padding:17px 0; cursor:pointer; list-style:none }
-summary::-webkit-details-marker { display:none }
-details+details,.entry+.entry,.certificates+.entry { border-top:1px dashed var(--edge) }
-details[open] summary>svg { transform:rotate(180deg) }
-details p { font-size:14px; margin:0 0 20px 54px }
-.tile { border-radius:8px; width:42px; height:42px; display:grid; place-items:center; background:var(--panel); border:1px solid var(--edge); flex:none }
+#education .section-body,#hackathons .section-body { padding:0 }
+.entry { display:flex; align-items:center; gap:13px; padding:17px 0; cursor:pointer; list-style:none }
+.entry+.entry,.certificates+.entry { border-top:1px dashed var(--edge) }
 .entry { justify-content:space-between }
 .entry:hover h3,.certificates a:hover h3 { color:var(--focus) }
 .entry p,.certificates p { font-size:13px }
@@ -158,4 +154,64 @@ footer::before { content:""; position:absolute; inset:65px -16px 0; background:r
 @media(max-width:480px) {
   .intro .actions:last-child { display:grid; grid-template-columns:repeat(2,1fr) }
   .intro .actions:last-child a { text-align:left; padding-left:14px }
+}
+
+/* The banner changes with local time in India, independent of color mode. */
+.banner img { transition:opacity .85s ease,filter 1.2s ease }
+.banner .night,.dark .banner .daylight { opacity:0 }
+.dark .banner .night { opacity:1 }
+.banner:has([data-season=winter]) img { filter:saturate(.83) hue-rotate(6deg) }
+.banner:has([data-season=summer]) img { filter:sepia(.45) saturate(1.4) }
+.banner:has([data-season=monsoon]) img { filter:hue-rotate(-38deg) brightness(.77) }
+.weather { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:3; transition:background-color 1s }
+.weather i { position:absolute; top:-20px; width:4px; height:4px; border-radius:50%; background:white; animation:drift linear infinite }
+.weather.paused i { animation-play-state:paused }
+.weather[data-season=winter] { background:linear-gradient(110deg,#cee6ff3b,transparent 70%) }
+.weather[data-season=summer] { background:radial-gradient(circle at 23% 18%,#ffe596a6,transparent 46%) }
+.weather[data-season=summer] i { background:#fff2ae; box-shadow:0 0 7px #ffbe48; animation-direction:reverse }
+.weather[data-season=monsoon] { background-color:#13494438 }
+.weather[data-season=monsoon] i { width:1px; height:17px; background:#d9efff; animation-name:rain }
+@keyframes drift { from { transform:translate(-36px,0) } 50% { transform:translate(28px,calc(var(--banner)/2)) } to { transform:translate(-8px,calc(var(--banner) + 30px)) } }
+@keyframes rain { from { transform:rotate(14deg) } to { transform:translate(-78px,calc(var(--banner) + 32px)) rotate(14deg) } }
+@media(prefers-reduced-motion:reduce) { .weather i { display:none } }
+.graduate { display:inline-flex; align-items:center; gap:10px; margin-top:14px; font-size:14px; line-height:1.4 }
+.graduate img { border-radius:7px }
+.graduate strong { color:#9d2539; margin-left:4px }
+.dark .graduate strong { color:#ffacaa }
+.study { display:flex; align-items:center; padding:20px 0; gap:16px }
+.study+.study { border-top:1px dashed var(--edge) }
+.study img,.initials { flex:none; border-radius:9px; width:54px; height:54px; background:white; object-fit:contain }
+.study img:first-child[src$=".png"] { padding:3px }
+.study svg { margin-left:auto }
+.study p { font-size:13px }
+.study:hover:is(a) h3 { color:var(--focus) }
+.initials { background:var(--panel); border:1px solid var(--edge); display:grid; place-items:center; font:600 17px Georgia,serif }
+.showcase { padding:4% 6% 14px; background:linear-gradient(135deg,#e0e8f1,#acbcd4); border-radius:12px 12px 0 0 }
+.showcase.puls-cli { background:linear-gradient(145deg,#194347,#0c222a) }
+.dark .showcase.zevyq { background:linear-gradient(140deg,#536079,#273143) }
+.open-shot { position:relative; display:block; width:100%; cursor:zoom-in }
+.open-shot>svg { position:absolute; top:10px; right:10px; padding:7px; width:30px; height:30px; background:#10141acc; color:white; border-radius:7px }
+.screens { position:relative; aspect-ratio:1240/740; overflow:hidden; border-radius:9px; box-shadow:0 10px 28px #07182626; background:#151922 }
+.screens img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity .5s ease,transform .65s ease; transform:scale(1.015) }
+.screens .visible-screen { opacity:1; transform:none; z-index:1 }
+.open-shot>svg { z-index:2 }
+.view-tabs { display:flex; width:fit-content; margin:15px auto 0; padding:3px; border-radius:9px; background:#10171ddb; color:#e8edf4; font-size:12px }
+.view-tabs button { padding:5px 12px; border-radius:6px; transition:background-color .3s,color .3s }
+.view-tabs [aria-pressed=true] { background:white; color:#142132 }
+.showcase dialog { width:min(94vw,135svh,1240px); max-height:94svh; padding:10px }
+.viewer-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px }
+.viewer-bar .view-tabs { margin:0 }
+.viewer-bar>button { padding:6px }
+.stack .open-shot .screens { max-height:calc(100svh - 360px); margin:auto }
+.directory .showcase { border-radius:10px }
+@media(max-width:640px) {
+  .graduate strong { display:block; margin:0 }
+  .study { gap:11px }
+  .study img,.initials { width:43px; height:43px }
+  .showcase { padding:10px }
+  .view-tabs { margin-top:10px }
+  .open-shot>svg { top:5px; right:5px; height:24px; width:24px; padding:5px }
+}
+@media(max-height:630px),(prefers-reduced-motion:reduce) {
+  .stack .open-shot .screens { max-height:none }
 }

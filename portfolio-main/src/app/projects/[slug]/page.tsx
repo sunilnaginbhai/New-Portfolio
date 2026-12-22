@@ -1,3 +1,4 @@
+import { Showcase } from "@/components/ProjectsGrid";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -23,7 +24,7 @@ export default async function ProjectPage(props: Props) {
     <Link href="/#projects">← Portfolio</Link> · <Link href="/projects/">All projects</Link>
     <h1>{p.title}</h1>
     <p>{p.description}</p>
-    <Image src={p.src} alt={p.title + " preview"} width={1000} height={600} preload className="my-7 w-full h-auto rounded-lg"/>
+    {p.views ? <div className="my-7"><Showcase project={p}/></div> : <Image src={p.src} alt={p.title + " preview"} width={1000} height={600} preload className="my-7 w-full h-auto rounded-lg"/>}
     <p>{p.detail}</p>
     <p className="meta">{p.tech.join(" · ")}</p>
     <div className="project-links">{p.live && <a href={p.live}>Visit live site</a>}<a href={p.repo}>View source code</a></div>

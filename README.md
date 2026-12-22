@@ -29,3 +29,9 @@ The command menu opens with Ctrl+K or Cmd+K. Reduced motion turns off smooth scr
 ## Credits
 
 Adapted from [Paras’s portfolio](https://github.com/Paras-ydv/portfolio/tree/c463037), including its banner artwork, components and layout, under the [MIT license](portfolio-main/LICENSE). The project stack and scroll-linked typography take inspiration from [AW Media](https://awmedia.marketing/).
+
+## Artwork and seasonal banner
+
+The banner uses India time. March through May brings summer light, June through October brings monsoon rain and November through February brings winter colors. The calendar is a visual convention, independent of actual weather. Reduced motion keeps the seasonal palette and hides particles.
+
+The education and graduate marks come from [GEC Modasa](https://www.gecmodasa.ac.in/), [Sheryians](https://www.sheryians.com/) and [Aspire Institute](https://www.aspireleaders.org/). C. N. Vidyalaya is represented by initials. Zevyq previews use the project frontend with sample chats. Puls previews render its terminal output with an example workspace. Edit the two featured projects in the project list to change their preview pairs.

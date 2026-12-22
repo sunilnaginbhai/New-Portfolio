@@ -3,15 +3,40 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
 import { projectsData, type Project } from "@/data/projectsData";
+
+export function Showcase({project}:{project:Project}) {
+  const [view,setView] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const views = project.views!;
+  const controls = <div className="view-tabs" role="group" aria-label={project.title+" views"}>
+    {[views[0],views[1]].map((label,i)=><button key={label} aria-pressed={i===view} onClick={()=>setView(i)}>{label}</button>)}
+  </div>;
+  const images = <div className="screens">
+    {[project.src,views[2]].map((src,i)=><Image key={src} src={src} alt={project.title+" · "+views[i]}
+      width={1240} height={740} aria-hidden={i!==view} className={i===view?"visible-screen":""}/>)}
+  </div>;
+  return <div className={"showcase "+project.slug}>
+    <button className="open-shot" aria-label={"Enlarge "+project.title+" preview"} onClick={()=>dialog.current?.showModal()}>
+      {images}<Maximize2 size={15}/>
+    </button>
+    {controls}
+    <dialog data-lenis-prevent ref={dialog} aria-label={project.title+" preview"} onClick={e=>{
+      if (e.target===e.currentTarget) dialog.current?.close();
+    }}>
+      <div className="viewer-bar">{controls}<button aria-label="Close preview" onClick={()=>dialog.current?.close()}><X size={18}/></button></div>
+      {images}
+    </dialog>
+  </div>;
+}
 
 export function ProjectCard({ project }: {project: Project}) {
   return (
     <article className="project">
-      <Link className="preview" href={`/projects/${project.slug}/`} aria-label={`Read about ${project.title}`}>
+      {project.views ? <Showcase project={project}/> : <Link className="preview" href={`/projects/${project.slug}/`} aria-label={`Read about ${project.title}`}>
         <Image src={project.src} alt={project.title + " preview"} width={900} height={560} />
-      </Link>
+      </Link>}
       <div className="caption">
         <h3><Link href={`/projects/${project.slug}/`}>{project.title} <ArrowUpRight size={16}/></Link></h3>
         <p>{project.description}</p>
@@ -58,7 +83,7 @@ export function Directory() {
   const projects = projectsData.filter(p => category === "All" || p.categories.includes(category));
   return <>
     <div role="group" aria-label="Filter projects" className="filters">
-      {["All","Full-stack","AI","Frontend"].map(name=>
+      {["All","Full-stack","AI","Frontend","Developer tools"].map(name=>
         <button key={name} aria-pressed={category===name} onClick={()=>setCategory(name)}>{name}</button>
       )}
     </div>

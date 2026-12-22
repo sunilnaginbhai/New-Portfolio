@@ -5,6 +5,7 @@ export interface Project {
   categories: string[];
   title: string;
   src: string;
+  views?: [string, string, string];
   repo: string;
   live?: string;
   tech: string[];
@@ -14,6 +15,20 @@ export interface Project {
 
 export const projectsData: Project[] = [
   {
+    slug: "zevyq", title: "Zevyq", categories: ["Full-stack","AI"],
+    src: "/assets/images/featured/zevyq.webp", views: ["Workspace","Conversation","/assets/images/featured/chat.webp"],
+    repo: links.GitHub + "/Zevyq", tech: ["React","Redux Toolkit","Node.js","MongoDB"],
+    description: "A chat workspace where I can keep course notes, coding questions and side projects in separate threads.",
+    detail: "Each conversation has its own URL. I can move an existing chat into a project, open it again later and pick up where I left off. I also tested what the interface shows when a reply stops halfway through streaming."
+  },
+  {
+    slug: "puls-cli", title: "Puls-CLI Agent", categories: ["Developer tools","AI"],
+    src: "/assets/images/featured/puls.webp", views: ["Terminal","Commands","/assets/images/featured/commands.webp"],
+    repo: links.GitHub + "/puls-Ai-Agent-CLI-", tech: ["Node.js","LangGraph","JavaScript"],
+    description: "A terminal assistant that asks before changing files in my workspace.",
+    detail: "I wanted to review an edit without leaving the terminal. Puls shows the proposed change and waits for approval. Declining leaves the file untouched. I can switch model providers and keep working in the same directory."
+  },
+  {
     slug: "kyrix", categories: ["Full-stack", "AI"], title: "KYRIX", src: "/assets/images/kyrix.webp",
     repo: links.GitHub + "/KYRIX", live: "https://kyrix-1-0nf8.onrender.com/",
     tech: ["React", "Node.js", "MongoDB"],
@@ -21,7 +36,7 @@ export const projectsData: Project[] = [
     detail: "A half-hour slot before dinner is enough for a few flashcards. KYRIX lets you choose the days and session length, then move individual topics when your week changes. I tested what happens when a streamed plan cuts off halfway through a task."
   },
   {
-    slug: "cartograph", categories: ["Full-stack"], title: "CartoGraph", src: "/assets/images/cartograph.svg",
+    slug: "cartograph", categories: ["Full-stack","Developer tools"], title: "CartoGraph", src: "/assets/images/cartograph.svg",
     repo: links.GitHub + "/cartoGraph",
     tech: ["Next.js", "TypeScript", "ts-morph"],
     description: "Start with one file in a public repository and follow its imports across the codebase.",
