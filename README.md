@@ -1,6 +1,6 @@
 # Sunil Patel · Portfolio
 
-My personal site brings together frontend projects, engineering notes, achievements and a résumé.
+My personal site brings together web apps and developer tools, certificates, skills and a résumé.
 
 ## Selected work
 
