@@ -20,7 +20,8 @@ Open http://localhost:3000. Run `npm run typecheck` and `npm run build` to verif
 
 - Change contact links and handles in [portfolio.config.ts](portfolio-main/portfolio.config.ts).
 - Edit the [project list](portfolio-main/src/data/projectsData.ts) to update the project pages, filters, search menu and gallery. The first three projects appear in the scroll stack.
-- The [GitHub calendar](portfolio-main/src/data/github.json) is a dated snapshot of daily contributions, beginning on a Sunday. Competitive programming figures in the [homepage](portfolio-main/src/app/page.tsx) are also snapshots.
+- GitHub and LeetCode refresh on page load, on return to the tab and every ten minutes while visible. Vercel serves the two functions under [api](portfolio-main/api) and caches successful responses for ten minutes. The public GitHub calendar and LeetCode GraphQL API are the primary sources. The backup sources are github-contributions-api.jogruber.de and alfa-leetcode-api.onrender.com. No tokens are required.
+- Static hosting and plain Next development use the dated snapshots in [src/data](portfolio-main/src/data) when the endpoints are unavailable. Run `vercel dev` to include the functions locally. Update the usernames in the functions and snapshots too if you change accounts.
 - Place images and documents under [public](portfolio-main/public).
 
 The command menu opens with Ctrl+K or Cmd+K. Reduced motion turns off smooth scrolling, card stacking and scroll effects.

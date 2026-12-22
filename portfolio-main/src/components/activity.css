@@ -1,0 +1,45 @@
+.activity {
+  --l0:#ebedf0; --l1:#9be9a8; --l2:#40c463; --l3:#30a14e; --l4:#216e39;
+  font-variant-numeric:tabular-nums;
+}
+.dark .activity { --l0:#21262d; --l1:#0e4429; --l2:#006d32; --l3:#26a641; --l4:#39d353 }
+.activity.leetcode { --l1:#ffe5ad; --l2:#ffbf53; --l3:#e98814; --l4:#a94607; --curve:#c86406; padding-bottom:22px; border-bottom:1px dashed var(--edge) }
+.dark .activity.leetcode { --l1:#62370e; --l2:#9b530e; --l3:#e3921f; --l4:#ffda76; --curve:#ffb544 }
+.activity-row { display:flex; align-items:center; justify-content:space-between; gap:3px 10px; flex-wrap:wrap; font-size:12px; color:var(--muted) }
+.activity-row strong { font-size:14px }
+.activity-row a { display:inline-flex; align-items:center; gap:7px; color:var(--ink); font-size:15px; font-weight:600 }
+.activity-row a:hover { color:var(--focus) }
+.activity-row .meta { font-size:11px }
+.numbers { display:grid; grid-template-columns:repeat(4,1fr); margin:20px 0 5px }
+.numbers dt,.section-body .difficulty { color:var(--muted); font-size:13px }
+.numbers dd { font-weight:650; letter-spacing:-.04em; font-size:clamp(20px,2vw,26px) }
+.rating,.calendar { margin-top:24px }
+.plot { position:relative; margin:22px 12px 12px 46px; height:clamp(110px,12vw,160px); color:var(--curve) }
+.plot svg { width:100%; height:100%; position:absolute; overflow:visible }
+.plot>span { position:absolute; left:0; right:0; border-top:1px dashed var(--edge); color:var(--muted); font-size:11px; text-indent:-46px; line-height:0 }
+.plot button { position:absolute; width:24px; height:24px; transform:translate(-50%,-50%); display:grid; place-items:center }
+.plot button::before { content:""; width:9px; height:9px; background:var(--bg); border:2px solid currentColor; border-radius:50% }
+.plot button[aria-pressed=true]::before { background:currentColor; box-shadow:0 0 0 5px color-mix(in srgb,currentColor 16%,transparent) }
+.plot-dates { padding-left:46px; font-size:11px }
+.calendar-frame { position:relative; display:flex; gap:7px; font-size:11px; color:var(--muted); margin:12px 0 6px }
+.weekdays { display:grid; grid-template-rows:repeat(7,1fr); padding:21px 0 4px; line-height:1; align-items:center; flex:none }
+.weekdays span:nth-child(1) { grid-row:2 }
+.weekdays span:nth-child(2) { grid-row:4 }
+.weekdays span:nth-child(3) { grid-row:6 }
+.calendar-scroll { flex:1; min-width:0; overflow-x:auto; scrollbar-width:thin; scrollbar-color:var(--line) transparent; padding-bottom:4px; overscroll-behavior-x:contain }
+.calendar-inner { min-width:690px }
+.months { position:relative; height:21px; overflow:hidden }
+.months span { position:absolute }
+.days { display:grid; grid-template-rows:repeat(7,1fr); grid-auto-flow:column; gap:3px }
+.calendar [data-level] { aspect-ratio:1; border-radius:2px; background:var(--l0); box-shadow:inset 0 0 0 1px #00000009 }
+.calendar [data-level="1"] { background:var(--l1) }
+.calendar [data-level="2"] { background:var(--l2) }
+.calendar [data-level="3"] { background:var(--l3) }
+.calendar [data-level="4"] { background:var(--l4) }
+.days button:is(:hover,:focus) { outline:1.5px solid var(--ink); outline-offset:-1px }
+.day-tip { position:absolute; transform:translate(-50%,calc(-100% - 7px)); padding:5px 10px; background:var(--ink); color:var(--bg); border-radius:6px; pointer-events:none; font-size:12px; white-space:nowrap; z-index:6 }
+.legend { display:flex; gap:3px; align-items:center }
+.legend i { width:11px }
+@media (pointer:coarse) {
+  .calendar-inner { min-width:1060px }
+}

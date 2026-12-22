@@ -8,7 +8,7 @@ import { CurrentTime } from "@/components/CurrentTime";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CommandMenu, CopyEmail } from "@/components/command-menu";
 import { RightNavbar } from "@/components/RightNavbar";
-import { GithubGraph } from "@/components/GithubGraph";
+import { GithubGraph, LeetCodeActivity } from "@/components/GithubGraph";
 import { ExperienceList } from "@/components/ExperienceList";
 import { ProjectsGrid } from "@/components/ProjectsGrid";
 import SoftPillButton from "@/components/pixel-perfect/soft-pill-button";
@@ -24,6 +24,7 @@ const certificates = [
   ["promptwaves","PromptWaves","Signal in the Noise · Participation","promptwaves.webp"],
   ["ibm","IBM SkillsBuild","Applied Data Science with Python","Completion%20Certificate%20_%20SkillsBuild.pdf"],
   ["google","Google","Fund My Crazy: Build Night Edition","Google%20fund%20my%20crazy%20certificate%20Sunil%20Naginbhai%202.pdf"],
+  ["hackerrank","HackerRank","Problem Solving (Basic)","https://www.hackerrank.com/certificates/79249cd999e4"],
 ];
 const statement = "I built KYRIX around one question. If I have half an hour to study tonight, where should I start?";
 
@@ -86,11 +87,11 @@ export default function Home() {
       </Section>
       <Section id="github" title="GitHub Activity"><GithubGraph/></Section>
       <Section id="dsa" title="DSA &amp; Competitive Programming">
-        <div className="stats reveal">
-          <a href={links.LeetCode}><SiLeetcode/>LeetCode <ArrowUpRight size={14}/><strong>203 solved</strong><small>101 easy · 91 medium · 11 hard</small><small>Best contest rating 1,670</small></a>
-          <a href={links.Codeforces}><SiCodeforces/>Codeforces <ArrowUpRight size={14}/><strong>500 rating</strong><small>sunilnaginbhai</small><small>Newbie</small></a>
-        </div>
-        <p className="meta">Profile snapshots · December 2026</p>
+        <LeetCodeActivity/>
+        <a className="entry" href={links.Codeforces}>
+          <div><h3><SiCodeforces/> Codeforces · {portfolio.handles.codeforces}</h3><p>500 rating · Newbie · December 2026</p></div>
+          <ArrowUpRight size={17}/>
+        </a>
       </Section>
       <Section id="skills" title="Skills">
         {skills.map(([group,...list])=><div key={group} className="skills reveal">
@@ -105,14 +106,17 @@ export default function Home() {
       <Section id="certificates" title="Certificates">
         <div className="certificates">
           {certificates.map(([id,name,description,file])=>
-            <a key={id} className="reveal" href={"/assets/images/certificates/"+file} target="_blank" rel="noreferrer">
+            <a key={id} className="reveal" href={file.startsWith("https://") ? file : "/assets/images/certificates/"+file} target="_blank" rel="noreferrer">
               <Image src={`/assets/images/certificates/${id}.webp`} width={640} height={450} alt={name+" certificate"}/>
               <h3>{name} <ArrowUpRight size={14}/></h3>
               <p>{description}</p>
             </a>)}
         </div>
-        <a href="https://www.hackerrank.com/certificates/iframe/79249cd999e4" className="entry">
-          <div><h3>HackerRank</h3><p>Problem Solving (Basic)</p></div><ArrowUpRight size={17}/>
+        <a href={portfolio.resume} className="entry" target="_blank" rel="noreferrer">
+          <div><h3>IBM SkillsBuild</h3><p>Introduction to Generative AI · Listed on my résumé</p></div><FileText size={17}/>
+        </a>
+        <a href={links.LinkedIn+"details/certifications/"} className="entry" target="_blank" rel="noreferrer">
+          <h3>Licenses and certifications on LinkedIn</h3><ArrowUpRight size={17}/>
         </a>
       </Section>
       <Section id="contact" title="Contact">
