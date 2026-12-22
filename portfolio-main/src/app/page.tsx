@@ -3,8 +3,8 @@ import { ArrowUpRight, Mail, FileText } from "lucide-react";
 import { SiGithub, SiLeetcode, SiCodeforces } from "react-icons/si";
 import { FaLinkedin } from "react-icons/fa6";
 import { portfolio, links } from "~/portfolio.config";
-import { BannerParticles } from "@/components/BannerParticles";
-import { CurrentTime } from "@/components/CurrentTime";
+import { Scenes } from "@/components/Scenes";
+import { Practice } from "@/components/Practice";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CommandMenu, CopyEmail } from "@/components/command-menu";
 import { RightNavbar } from "@/components/RightNavbar";
@@ -39,12 +39,7 @@ export default function Home() {
     <a href="#projects" className="skip">Skip to projects</a>
     <RightNavbar />
     <main className="sheet" id="top" tabIndex={-1}>
-      <div className="banner ruled">
-        <Image src="/banner-light.jpg" fill alt="" className="object-cover daylight" preload/>
-        <Image src="/banner-dark.jpg" fill alt="" className="object-cover night" preload/>
-        <BannerParticles/>
-        <div className="clock" title="Local time in Gujarat, India"><CurrentTime /></div>
-      </div>
+      <Scenes/>
       <header className="profile ruled">
         <div className="avatar">
           <Image src={portfolio.portrait} alt={portfolio.name} width={160} height={160} preload/>
@@ -88,6 +83,7 @@ export default function Home() {
           <ArrowUpRight size={17}/>
         </a>
       </Section>
+      <Section id="practice" title="Algorithm lab"><Practice/></Section>
       <Section id="hackathons" title="Hackathons">
         <a className="entry" href="/projects/kyrix/"><div><h3>Ryze Hacks 2026</h3><p>KYRIX · Student Wellbeing &amp; Productivity</p></div><ArrowUpRight size={17}/></a>
         <a className="entry" href="/projects/signalforge/"><div><h3>PromptWaves 2026</h3><p>SignalForge AI · Signal in the Noise</p></div><ArrowUpRight size={17}/></a>
@@ -100,6 +96,17 @@ export default function Home() {
       <Section id="projects" title="Projects">
         <p className="statement">{statement.split(" ").map((word,i)=><span key={i}>{word} </span>)}</p>
         <ProjectsGrid/>
+      </Section>
+      <Section id="notes" title="Project notes">
+        <details><summary>How does Puls handle a rejected edit?</summary>
+          <p>The useful test is what’s left on disk. I ask Puls to create a file in an empty folder, decline the change, then check that the folder is still empty. <a href="https://github.com/sunilnaginbhai/puls-Ai-Agent-CLI-/tree/main/tests">Browse the tests</a></p>
+        </details>
+        <details><summary>What happens when a Zevyq reply cuts off?</summary>
+          <p>A stream can start successfully and still fail halfway through. Zevyq’s conversation tests simulate a model so the same failure can be reproduced without waiting for a real outage. <a href="/projects/zevyq/">Explore Zevyq</a></p>
+        </details>
+        <details><summary>Why does SignalForge need a cutoff date?</summary>
+          <p>When I look back at a market event, it’s easy to use information that came out later. I set a date and check which sources were available at the time. <a href="/projects/signalforge/">Explore SignalForge</a></p>
+        </details>
       </Section>
       <Section id="education" title="Education">
         <a className="study" href="https://www.gecmodasa.ac.in/">
@@ -115,7 +122,6 @@ export default function Home() {
           <ArrowUpRight size={16}/>
         </a>
         <div className="study school">
-          <Image src="/assets/images/featured/cn-logo-en.webp" width={290} height={80} alt="C. N. Vidyalaya logo"/>
           <div><h3>C. N. Vidyalaya, Kapadvanj</h3><p>Completed 12th standard</p></div>
         </div>
       </Section>

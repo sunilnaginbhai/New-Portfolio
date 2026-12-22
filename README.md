@@ -24,7 +24,7 @@ Open http://localhost:3000. Run `npm run typecheck` and `npm run build` to verif
 - Static hosting and plain Next development use the dated snapshots in [src/data](portfolio-main/src/data) when the endpoints are unavailable. Run `vercel dev` to include the functions locally. Update the usernames in the functions and snapshots too if you change accounts.
 - Place images and documents under [public](portfolio-main/public).
 
-The command menu opens with Ctrl+K or Cmd+K. Reduced motion turns off smooth scrolling, card stacking and scroll effects.
+The scene picker remembers the selected lighting independently of the automatic season. The command menu opens with Ctrl+K or Cmd+K. Reduced motion turns off smooth scrolling, card stacking and scroll effects.
 
 ## Credits
 
@@ -34,4 +34,4 @@ Adapted from [Paras’s portfolio](https://github.com/Paras-ydv/portfolio/tree/c
 
 The banner uses India time. March through May brings summer light, June through October brings monsoon rain and November through February brings winter colors. The calendar is a visual convention, independent of actual weather. Reduced motion keeps the seasonal palette and hides particles.
 
-The education and graduate marks come from [GEC Modasa](https://www.gecmodasa.ac.in/), [Sheryians](https://www.sheryians.com/) and [Aspire Institute](https://www.aspireleaders.org/). The C. N. Vidyalaya wordmark was supplied by Sunil. Zevyq previews use the project frontend with sample chats. Puls previews render its terminal output with an example workspace. Edit the two featured projects in the project list to change their preview pairs.
+The education and graduate marks come from [GEC Modasa](https://www.gecmodasa.ac.in/), [Sheryians](https://www.sheryians.com/) and [Aspire Institute](https://www.aspireleaders.org/). Zevyq previews use the project frontend with sample chats. Puls previews render its terminal output with an example workspace. Edit the two featured projects in the project list to change their preview pairs.

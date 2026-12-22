@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
@@ -10,6 +10,25 @@ export function Showcase({project}:{project:Project}) {
   const [view,setView] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const views = project.views!;
+  const [manual,setManual] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const el = container.current;
+    if (!el || manual || !el.closest(".stack")) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let timer:number|undefined;
+    const observer = new IntersectionObserver(([entry])=>{
+      window.clearInterval(timer);
+      if (entry.intersectionRatio < .55) return;
+      timer = window.setInterval(()=>{
+        if (document.hidden || motion.matches || document.body.hasAttribute("data-still")
+          || el.matches(":hover,:focus-within") || document.querySelector("dialog[open]")) return;
+        setView(current=>1-current);
+      },5500);
+    },{threshold:.55});
+    observer.observe(el);
+    return ()=>{observer.disconnect();window.clearInterval(timer)};
+  },[manual]);
   const controls = <div className="view-tabs" role="group" aria-label={project.title+" views"}>
     {[views[0],views[1]].map((label,i)=><button key={label} aria-pressed={i===view} onClick={()=>setView(i)}>{label}</button>)}
   </div>;
@@ -17,7 +36,7 @@ export function Showcase({project}:{project:Project}) {
     {[project.src,views[2]].map((src,i)=><Image key={src} src={src} alt={project.title+" · "+views[i]}
       width={1240} height={740} aria-hidden={i!==view} className={i===view?"visible-screen":""}/>)}
   </div>;
-  return <div className={"showcase "+project.slug}>
+  return <div ref={container} onClickCapture={()=>setManual(true)} className={"showcase "+project.slug}>
     <button className="open-shot" aria-label={"Enlarge "+project.title+" preview"} onClick={()=>dialog.current?.showModal()}>
       {images}<Maximize2 size={15}/>
     </button>
