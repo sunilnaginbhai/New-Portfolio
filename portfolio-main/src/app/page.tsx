@@ -4,7 +4,6 @@ import { SiGithub, SiLeetcode, SiCodeforces } from "react-icons/si";
 import { FaLinkedin } from "react-icons/fa6";
 import { portfolio, links } from "~/portfolio.config";
 import { Scenes } from "@/components/Scenes";
-import { Practice } from "@/components/Practice";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CommandMenu, CopyEmail } from "@/components/command-menu";
 import { RightNavbar } from "@/components/RightNavbar";
@@ -83,7 +82,6 @@ export default function Home() {
           <ArrowUpRight size={17}/>
         </a>
       </Section>
-      <Section id="practice" title="Algorithm lab"><Practice/></Section>
       <Section id="hackathons" title="Hackathons">
         <a className="entry" href="/projects/kyrix/"><div><h3>Ryze Hacks 2026</h3><p>KYRIX · Student Wellbeing &amp; Productivity</p></div><ArrowUpRight size={17}/></a>
         <a className="entry" href="/projects/signalforge/"><div><h3>PromptWaves 2026</h3><p>SignalForge AI · Signal in the Noise</p></div><ArrowUpRight size={17}/></a>

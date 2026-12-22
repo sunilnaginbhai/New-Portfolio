@@ -6,7 +6,7 @@ import { sections, portfolio } from "~/portfolio.config";
 import { projectsData } from "@/data/projectsData";
 
 const keywords:Record<string,string>={
-  "#practice":"binary search algorithm", "#dsa":"leetcode codeforces competitive programming rating",
+  "#dsa":"leetcode codeforces competitive programming rating",
   "#notes":"puls zevyq signalforge", "#education":"college modasa school vidyalaya sheryians",
   "#certificates":"certificates ibm hackerrank google promptwaves", "#github":"contributions activity"
 };

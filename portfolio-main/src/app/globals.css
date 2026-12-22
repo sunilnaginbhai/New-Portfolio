@@ -267,16 +267,3 @@ body { transition:color .4s,background-color .65s }
 #notes details[open] summary::after { content:"−" }
 #notes details p { max-width:70ch; padding-bottom:20px }
 #notes a { text-decoration:underline; text-underline-offset:3px }
-.practice p { font-size:14px; margin-top:5px }
-.sequence { display:grid; grid-template-columns:repeat(10,1fr); gap:clamp(3px,.65vw,9px); margin:22px 0 18px }
-.sequence button,.stepper button { background:var(--panel); border:1px solid var(--edge); border-radius:7px; min-height:42px; font-size:14px; transition:color .35s,background-color .35s,opacity .35s }
-.sequence button { font-family:var(--font-mono); min-width:0 }
-.sequence [data-state=out] { opacity:.48 }
-.sequence [data-state=mid] { background:var(--ink); color:var(--bg) }
-.sequence [aria-pressed=true] { outline:2px solid var(--focus); outline-offset:0 }
-.sequence button:hover { border-color:var(--focus); opacity:1 }
-.stepper { display:flex; gap:8px; align-items:center; margin-top:16px }
-.stepper button { padding:0 15px; min-height:36px }
-.stepper button:disabled { opacity:.45; cursor:default }
-.stepper .meta { margin-left:auto }
-@media(max-width:490px) { .sequence button { font-size:12px; border-radius:4px } }
