@@ -1,1 +1,3 @@
-This is my portfolio, created with lots of love, Hope you like it.❤️
+# Portfolio application
+
+See the [repository guide](../README.md) for development, deployment, content and attribution.
