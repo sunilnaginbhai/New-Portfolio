@@ -135,7 +135,7 @@ export default function Home() {
             </a>)}
         </div>
         <a href={portfolio.resume} className="entry" target="_blank" rel="noreferrer">
-          <div><h3>IBM SkillsBuild</h3><p>Introduction to Generative AI · Listed on my résumé</p></div><FileText size={17}/>
+          <div><h3>Resume</h3><p>{portfolio.fullName} · PDF</p></div><FileText size={17}/>
         </a>
         <a href={links.LinkedIn+"details/certifications/"} className="entry" target="_blank" rel="noreferrer">
           <h3>Licenses and certifications on LinkedIn</h3><ArrowUpRight size={17}/>
