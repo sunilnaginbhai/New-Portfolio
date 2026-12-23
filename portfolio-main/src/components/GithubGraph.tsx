@@ -59,6 +59,16 @@ function Calendar({data, unit}:{data:Activity; unit:"contribution"|"submission"}
   const start = Date.parse(data.start);
   const last = counts.length-1;
   const weeks = Math.ceil(counts.length/7);
+  // Keep totals in the static HTML. Mount interactive cells only near the viewport.
+  const [ready,setReady] = useState(false);
+  useEffect(()=>{
+    if (!("IntersectionObserver" in window)) {setReady(true);return;}
+    const watcher=new IntersectionObserver(([entry])=>{
+      if (entry.isIntersecting) { setReady(true); watcher.disconnect(); }
+    },{rootMargin:"240px"});
+    watcher.observe(frame.current!);
+    return ()=>watcher.disconnect();
+  },[]);
   const total = counts.reduce((a,b)=>a+b,0);
 
   const peak = Math.max(...counts);
@@ -118,8 +128,8 @@ function Calendar({data, unit}:{data:Activity; unit:"contribution"|"submission"}
               })}
             </div>
             <div className="days" role="group" aria-label={"Daily "+unit+"s from "+date.format(start)+". Use arrow keys to explore."}
-              style={{gridTemplateColumns:"repeat("+weeks+",minmax(0,1fr))"}}>
-              {counts.map((count,i)=>{
+              style={{gridTemplateColumns:"repeat("+weeks+",minmax(0,1fr))",aspectRatio:weeks+" / 7"}}>
+              {ready && counts.map((count,i)=>{
               const label = number(count)+" "+unit+(count===1?"":"s")+" on "+date.format(start+i*day);
               return <button key={i} aria-label={label} tabIndex={i===last?0:-1}
                 data-level={levels?.[i] ?? (count===0 ? 0 : count<=2 ? 1 : count<=4 ? 2 : count<=7 ? 3 : 4)}
@@ -135,7 +145,7 @@ function Calendar({data, unit}:{data:Activity; unit:"contribution"|"submission"}
     </div>
     <div className="activity-row">
       <span>{counts.filter(Boolean).length} active days</span>
-      {peak>0 && <button className="peak-day" onClick={()=>{
+      {peak>0 && <button className="peak-day" disabled={!ready} onClick={()=>{
         const cell = scroller.current!.querySelectorAll("button")[peakIndex];
         cell.scrollIntoView({inline:"center",block:"nearest"});
         cell.focus({preventScroll:true});

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+
 import { useEffect, useRef, useState } from "react";
 import { CurrentTime } from "./CurrentTime";
 import { BannerParticles } from "./BannerParticles";
@@ -48,8 +48,12 @@ export function Scenes() {
     <div className="cursor-light" ref={glow} aria-hidden/>
     <div className="banner ruled" data-scene={scene}>
       <div className="landscape">
-        <Image src="/banner-light.jpg" fill alt="" className="object-cover daylight" preload/>
-        <Image src="/banner-dark.webp" fill alt="" className="object-cover night" preload/>
+        {(["light","dark"] as const).map(tone=><img key={tone}
+          src={"/media/meadow-"+tone+"-720.webp"}
+          srcSet={"/media/meadow-"+tone+"-720.webp 720w, /media/meadow-"+tone+"-1440.webp 1440w"}
+          sizes="(max-width: 760px) 100vw, 980px" width={1440} height={480}
+          fetchPriority={tone==="light"?"high":"low"} alt=""
+          className={"absolute inset-0 size-full object-cover "+(tone==="light"?"daylight":"night")}/>)}
         <div className="sky"/>
       </div>
       <BannerParticles/>

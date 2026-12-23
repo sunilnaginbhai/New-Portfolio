@@ -1,6 +1,6 @@
 "use client";
 
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
@@ -9,10 +9,14 @@ export function Motion() {
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let dispose: (() => void) | undefined;
-    function configure() {
+    let generation = 0;
+    async function configure() {
+      const version = ++generation;
       dispose?.();
       if (reduced.matches) return;
-      const lenis = new Lenis({ autoRaf: true, lerp: .115, smoothWheel: true });
+      const {default: SmoothScroll} = await import("lenis");
+      if (version !== generation) return;
+      const lenis:Lenis = new SmoothScroll({ autoRaf: true, lerp: .115, smoothWheel: true });
       function jump(event: MouseEvent) {
         if (event.defaultPrevented || event.button || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
         const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href^="#"]');

@@ -1,10 +1,10 @@
 export const portfolio = {
   name: "Sunil Patel",
-  tagline: "Student full-stack developer",
-  description: "I study computer engineering in Modasa, Gujarat. Explore my web apps, developer tools, hackathon projects and programming practice.",
+  fullName: "Sunil Naginbhai Patel",
+  description: "Sunil Naginbhai Patel is a full-stack developer and competitive programmer at GEC Modasa, India. Explore his AI projects, source code and hackathon work.",
   location: "Gujarat, India",
   timeZone: "Asia/Kolkata",
-  url: "https://www.sunildev.me",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://sunildev.me",
   handles: {
     github: "sunilnaginbhai",
     linkedin: "sunil-patel-5ab064384",

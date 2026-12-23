@@ -33,7 +33,7 @@ export function Showcase({project}:{project:Project}) {
     {[views[0],views[1]].map((label,i)=><button key={label} aria-pressed={i===view} onClick={()=>setView(i)}>{label}</button>)}
   </div>;
   const images = <div className="screens">
-    {[project.src,views[2]].map((src,i)=><Image key={src} src={src} alt={project.title+" · "+views[i]}
+    {[project.src,views[2]].map((src,i)=><Image key={src} src={src} alt={i===0?project.alt:project.title+" · "+views[i]}
       width={1240} height={740} aria-hidden={i!==view} className={i===view?"visible-screen":""}/>)}
   </div>;
   return <div ref={container} onClickCapture={()=>setManual(true)} className={"showcase "+project.slug}>
@@ -54,15 +54,15 @@ export function ProjectCard({ project }: {project: Project}) {
   return (
     <article className="project">
       {project.views ? <Showcase project={project}/> : <Link className="preview" href={`/projects/${project.slug}/`} aria-label={`Read about ${project.title}`}>
-        <Image src={project.src} alt={project.title + " preview"} width={900} height={560} />
+        <Image src={project.src} alt={project.alt} width={900} height={560} />
       </Link>}
       <div className="caption">
         <h3><Link href={`/projects/${project.slug}/`}>{project.title} <ArrowUpRight size={16}/></Link></h3>
         <p>{project.description}</p>
         <div className="meta">{project.tech.join(" · ")}</div>
         <div className="project-links">
-          {project.live && <a href={project.live} target="_blank" rel="noreferrer">Live site</a>}
-          <a href={project.repo} target="_blank" rel="noreferrer">Source code</a>
+          {project.live && <a href={project.live} target="_blank" rel="noreferrer" aria-label={"Live site for "+project.title}>Live site</a>}
+          <a href={project.repo} target="_blank" rel="noreferrer" aria-label={"Source code for "+project.title}>Source code</a>
         </div>
       </div>
     </article>

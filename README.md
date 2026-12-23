@@ -2,7 +2,7 @@
 
 My portfolio includes projects, hackathons, programming practice, education and certificates. The site uses Next.js, TypeScript, Tailwind CSS and Lenis.
 
-[Portfolio](https://new-sunil-portfolio.vercel.app/) · [All projects](https://new-sunil-portfolio.vercel.app/projects/)
+[Portfolio](https://new-sunil-portfolio.vercel.app/) · [All projects](https://new-sunil-portfolio.vercel.app/projects/) · [SEO audit and monitoring](SEO.md)
 
 ## Local development
 

@@ -1,3 +1,4 @@
+import { pageMeta, StructuredData } from "@/lib/seo";
 import Image from "next/image";
 import { ArrowUpRight, Mail, FileText, School } from "lucide-react";
 import { skills } from "@/data/skills";
@@ -11,6 +12,9 @@ import { RightNavbar } from "@/components/RightNavbar";
 import { GithubGraph, LeetCodeActivity } from "@/components/GithubGraph";
 import { ProjectsGrid } from "@/components/ProjectsGrid";
 import SoftPillButton from "@/components/pixel-perfect/soft-pill-button";
+
+export const metadata=pageMeta("/", "Sunil Naginbhai Patel | Full-Stack Developer, GEC Modasa",
+  portfolio.description,"sunil-patel","Sunil Patel · Full-stack developer and competitive programmer in Gujarat, India");
 
 const profiles = { GitHub:SiGithub, LinkedIn:FaLinkedin, LeetCode:SiLeetcode, Codeforces:SiCodeforces };
 const certificates = [
@@ -30,20 +34,21 @@ function Section({id,title,children}:{id:string;title:string;children:React.Reac
 
 export default function Home() {
   return <>
+    <StructuredData path="/"/>
     <a href="#projects" className="skip">Skip to projects</a>
     <RightNavbar />
     <main className="sheet" id="top" tabIndex={-1}>
       <Scenes/>
       <header className="profile ruled">
         <div className="avatar">
-          <Image src={portfolio.portrait} alt={portfolio.name} width={160} height={160} preload/>
+          <Image src="/media/sunil-patel.webp" alt={portfolio.fullName} width={192} height={251} preload/>
         </div>
         <div className="identity"><h1>{portfolio.name}</h1><p>{portfolio.location}</p></div>
         <div className="controls"><CommandMenu/><ThemeToggle/></div>
       </header>
 
       <div className="intro">
-        <p>{portfolio.tagline}. I study computer engineering at Government Engineering College, Modasa.</p>
+        <p>I’m {portfolio.fullName}, a full-stack developer and competitive programmer in Gujarat, India. I study computer engineering at <a href="#education">GEC Modasa</a>.</p>
         <a className="graduate" href="https://www.aspireleaders.org/program/aspire-leaders-program/">
           <Image src="/assets/images/featured/aspire.png" alt="" width={34} height={34}/>
           <span>Aspire Leaders Program (ALP) <strong>2026 Graduate</strong></span>
@@ -51,8 +56,8 @@ export default function Home() {
         </a>
         <ul>
           <li>I build web apps with React, TypeScript and Node.js.</li>
-          <li>My latest projects are <a href="/projects/zevyq/">Zevyq</a> and <a href="/projects/puls-cli/">Puls-CLI Agent</a>.</li>
-          <li>I practise algorithms in C++ on LeetCode and Codeforces.</li>
+          <li>I built <a href="/projects/zevyq/">Zevyq</a> for AI conversations and <a href="/projects/puls-cli/">Puls-CLI Agent</a> for coding in the terminal.</li>
+          <li>I compete in C++ on LeetCode and Codeforces. <a href="#dsa">See my contest history</a>.</li>
         </ul>
         <div className="actions">
           <SoftPillButton as="a" href={portfolio.resume} target="_blank" rel="noreferrer" variant="primary"><FileText/>View resume</SoftPillButton>
@@ -78,8 +83,8 @@ export default function Home() {
         </a>
       </Section>
       <Section id="hackathons" title="Hackathons">
-        <a className="entry" href="/projects/kyrix/"><div><h3>Ryze Hacks 2026</h3><p>KYRIX · Student Wellbeing &amp; Productivity</p></div><ArrowUpRight size={17}/></a>
-        <a className="entry" href="/projects/signalforge/"><div><h3>PromptWaves 2026</h3><p>SignalForge AI · Signal in the Noise</p></div><ArrowUpRight size={17}/></a>
+        <a className="entry" href="/projects/kyrix/"><div><h3>Ryze Hacks 2026</h3><p>KYRIX · A study planner that fits revision around classes and exams</p></div><ArrowUpRight size={17}/></a>
+        <a className="entry" href="/projects/signalforge/"><div><h3>PromptWaves 2026</h3><p>SignalForge AI · Checking market claims against dated sources</p></div><ArrowUpRight size={17}/></a>
       </Section>
       <Section id="skills" title="Skills">
         {skills.map(({id,title,items})=><div key={id} id={id} tabIndex={-1} className="skills reveal">
@@ -93,13 +98,13 @@ export default function Home() {
       </Section>
       <Section id="notes" title="Project notes">
         <details><summary>How does Puls handle a rejected edit?</summary>
-          <p>The useful test is what’s left on disk. I ask Puls to create a file in an empty folder, decline the change, then check that the folder is still empty. <a href="https://github.com/sunilnaginbhai/puls-Ai-Agent-CLI-/tree/main/tests">Browse the tests</a></p>
+          <p>I test the approval prompt in an empty folder. I ask Puls to create a file, decline the edit and check that the folder is still empty. This catches a bug that checking the terminal message alone could miss. <a href="https://github.com/sunilnaginbhai/puls-Ai-Agent-CLI-/tree/main/tests">Browse the tests</a></p>
         </details>
         <details><summary>What happens when a Zevyq reply cuts off?</summary>
           <p>A stream can start successfully and still fail halfway through. Zevyq’s conversation tests simulate a model so the same failure can be reproduced without waiting for a real outage. <a href="/projects/zevyq/">Explore Zevyq</a></p>
         </details>
         <details><summary>Why does SignalForge need a cutoff date?</summary>
-          <p>When I look back at a market event, it’s easy to use information that came out later. I set a date and check which sources were available at the time. <a href="/projects/signalforge/">Explore SignalForge</a></p>
+          <p>A Monday forecast can look obvious after Friday’s earnings report. I set the research date to Monday so SignalForge can flag later sources before I use them as evidence. <a href="/projects/signalforge/">Explore SignalForge</a></p>
         </details>
       </Section>
       <Section id="education" title="Education">
@@ -124,7 +129,7 @@ export default function Home() {
         <div className="certificates">
           {certificates.map(([id,name,description,file])=>
             <a key={id} className="reveal" href={file.startsWith("https://") ? file : "/assets/images/certificates/"+file} target="_blank" rel="noreferrer">
-              <Image src={`/assets/images/certificates/${id}.webp`} width={640} height={450} alt={name+" certificate"}/>
+              <Image src={`/assets/images/certificates/${id}.webp`} width={640} height={450} alt={name+" certificate for "+description}/>
               <h3>{name} <ArrowUpRight size={14}/></h3>
               <p>{description}</p>
             </a>)}

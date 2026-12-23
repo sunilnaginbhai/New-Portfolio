@@ -5,12 +5,17 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "predev": "node scripts/media.mjs",
+    "prebuild": "node scripts/media.mjs",
+    "postbuild": "node scripts/cards.cjs && npm run seo:check",
+    "seo:check": "node scripts/check-seo.cjs"
   },
   "dependencies": {
     "@fontsource-variable/doto": "^5.3.1",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
+    "@vercel/analytics": "2.0.1",
     "clsx": "^2.1.1",
     "lenis": "^1.3.32",
     "lucide-react": "^1.58.0",
@@ -19,6 +24,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-icons": "^5.7.0",
+    "sharp": "0.35.6",
     "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
@@ -26,6 +32,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "node-html-parser": "9.0.22",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/react";
 import { ThemeProvider } from "next-themes";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
@@ -10,23 +11,20 @@ import { Motion } from "@/components/Motion";
 
 export const metadata: Metadata = {
   metadataBase: new URL(portfolio.url),
-  title: `${portfolio.name} · ${portfolio.tagline}`,
-  description: portfolio.description,
+  authors:[{name:portfolio.fullName,url:portfolio.url}],
+  verification:{google:process.env.GOOGLE_SITE_VERIFICATION},
   icons: { icon: "/favicon_io/favicon.ico", apple: "/favicon_io/apple-touch-icon.png" },
-  openGraph: {
-    title: portfolio.name, description: portfolio.description, siteName: portfolio.name,
-    type: "website", images: [portfolio.portrait],
-  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-IN" suppressHydrationWarning>
       <body>
         <ThemeProvider attribute="class" storageKey="portfolio-theme" defaultTheme="system" enableSystem>
           <Motion />
           {children}
         </ThemeProvider>
+        {process.env.VERCEL_ENV==="production" && process.env.ENABLE_ANALYTICS==="true" && <Analytics/>}
       </body>
     </html>
   );
