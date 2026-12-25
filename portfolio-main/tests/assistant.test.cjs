@@ -209,3 +209,36 @@ test("profile grade and name requests send the exact facts to the AI provider",a
     assert.match(prompts[1],/Sunil Naginbhai Patel/);
   } finally {global.fetch=original;if(oldKey===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldKey;}
 });
+
+test("complete project catalog, public demo links, and comparison remain grounded",()=>{
+  const site=require("../src/data/assistant-site.json");
+  const result=retrieve("List all projects",null);
+  assert.equal(result.chunks[0].id,"profile-projects");
+  for(const project of site.projects)assert(result.chunks[0].text.includes(project.title));
+  const demos=retrieve("which projects have live demos?",null);
+  assert.equal(demos.chunks[0].id,"profile-live-demos");
+  for(const project of site.projects.filter(p=>p.live))assert(demos.chunks[0].text.includes(project.live));
+  for(const project of site.projects){
+    const found=retrieve("What is the source code link?",project.slug);
+    assert.equal(found.chunks[0].id,project.slug+"-links");
+    assert(found.chunks[0].text.includes(project.repo));
+    if(project.live)assert(found.chunks[0].text.includes(project.live));
+  }
+  const compared=retrieve("Compare KYRIX and Puls",null);
+  assert(compared.chunks.some(c=>c.project==="puls-cli"));
+  assert(compared.chunks.some(c=>c.project==="kyrix"));
+});
+test("entire skill index and public profile sections are retrievable",()=>{
+  const all=retrieve("List all his skills",null);
+  assert.equal(all.chunks.length,5);
+  assert.match(referenceAnswer("List all his skills",null).answer,/Docker Compose/);
+  assert.match(referenceAnswer("List all his skills",null).answer,/Vector Databases/);
+  for(const [question,id] of [
+    ["What is his school name?","site-education-school"],
+    ["Which certifications does he have?","site-certificates"],
+    ["Which hackathons did he attend?","site-hackathons"],
+    ["How many LeetCode problems has he solved?","site-leetcode"],
+    ["How many GitHub contributions does he have?","site-github"]
+  ])assert.equal(retrieve(question,"kyrix").chunks[0].id,id);
+  assert.match(retrieve("LeetCode rating",null).chunks[0].text,/snapshot as of/);
+});
