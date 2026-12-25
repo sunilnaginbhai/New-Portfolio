@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowUp, MessageCircle, X, RotateCcw, ArrowUpRight, BookOpen, ChevronDown } from "lucide-react";
+import { ArrowUp, MessageCircle, X, RotateCcw, ArrowUpRight, BookOpen, ChevronDown, Copy, Check } from "lucide-react";
 import { referenceAnswer, type Source } from "@/lib/assistant-rag.cjs";
 import context from "@/data/assistant-context.json";
 
@@ -22,6 +22,23 @@ const referenceLabels: Record<string,string> = {
   request_rejected:"Verified portfolio details · assistant request rejected",
   request_limit:"Verified portfolio details · try again in a minute",
 };
+// Render a small, safe subset of formatting as React text. No raw HTML, links,
+ // or code execution from provider output.
+function inlineFormat(line:string) {
+  return line.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g).filter(Boolean).map((part,index)=>
+    part.startsWith("**") && part.endsWith("**") ? <strong key={index}>{part.slice(2,-2)}</strong> :
+    part.startsWith("`") && part.endsWith("`") ? <code key={index}>{part.slice(1,-1)}</code> : part);
+}
+function ReplyBody({content}:{content:string}) {
+  const lines=content.split(/\r?\n/);
+  return <div className="assistant-answer">{lines.map((line,index)=>{
+    const bullet=line.match(/^\s*(?:[-*•] |\d+[.)] )(.*)$/);
+    if(!line.trim()) return <div key={index} className="reply-gap"/>;
+    if(bullet) return <div key={index} className="reply-bullet"><span aria-hidden="true">•</span><span>{inlineFormat(bullet[1])}</span></div>;
+    return <div key={index}>{inlineFormat(line.replace(/^#{1,6}\s+/,""))}</div>;
+  })}</div>;
+}
+const retryable = new Set(["provider_timeout","provider_network","provider_error","provider_model","browser_timeout","browser_error"]);
 function Avatar({small=false}:{small?:boolean}) {
   return <span className={"assistant-avatar"+(small?" small":"")} aria-hidden="true"><img src="/media/sunil-patel.webp" alt="" width={small?28:44} height={small?28:44}/></span>;
 }
@@ -55,6 +72,7 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [copyStatus,setCopyStatus] = useState<{index:number;text:string}|null>(null);
 
 
   useEffect(() => {
@@ -89,6 +107,7 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
     controller.current?.abort();
     controller.current = null;
     setMessages([]);
+    setCopyStatus(null);
     setDraft("");
     setError("");
     setBusy(false);
@@ -149,8 +168,19 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
     if (!content || controller.current) return;
     const history: Message[] = [...messages, {role:"user" as const, content}].slice(-20);
     setMessages(history);
+    setCopyStatus(null);
     setDraft("");
     void request(history);
+  }
+  function retry() {
+    if (controller.current || messages.at(-1)?.role!=="assistant") return;
+    const history=messages.slice(0,-1);
+    if(history.at(-1)?.role!=="user")return;
+    setMessages(history);setCopyStatus(null);void request(history);
+  }
+  async function copyReply(message:Message,index:number) {
+    try {await navigator.clipboard.writeText(message.content.replace(/\*\*([^*]+)\*\*/g,"$1"));setCopyStatus({index,text:"Copied"});}
+    catch {setCopyStatus({index,text:"Select text to copy"});}
   }
   function submit(event: FormEvent) { event.preventDefault(); send(draft); }
 
@@ -184,8 +214,12 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
         {messages.map((message, index) => <div key={index} className={`assistant-message ${message.role}`}>
           {message.role==="assistant"&&<div className="assistant-reply-label"><Avatar small/><span>{message.mode==="reference"?"Portfolio reference":"Portfolio guide"}</span>{message.mode==="ai"&&<span className="assistant-mode">AI</span>}</div>}
           {message.role==="user"&&<span className="assistant-you">You</span>}
-          <p>{message.content}</p>
+          {message.role==="assistant"?<ReplyBody content={message.content}/>:<p>{message.content}</p>}
           {message.role==="assistant"&&message.mode==="reference"&&<span className="assistant-reference-note">{referenceLabels[message.reason??""]??"Verified portfolio details · AI reply not available"}</span>}
+          {message.role==="assistant"&&<div className="assistant-reply-actions">
+            <button type="button" onClick={()=>void copyReply(message,index)} aria-label="Copy response">{copyStatus?.index===index&&copyStatus.text==="Copied"?<Check size={13}/>:<Copy size={13}/>}<span>{copyStatus?.index===index?copyStatus.text:"Copy"}</span></button>
+            {index===messages.length-1&&message.mode==="reference"&&retryable.has(message.reason??"")&&<button type="button" disabled={busy} onClick={retry}><RotateCcw size={13}/> Retry AI</button>}
+          </div>}
           {!!message.sources?.length&&<details className="assistant-sources">
             <summary><BookOpen size={13}/> Sources ({message.sources.length})<ChevronDown size={14}/></summary>
             <div>{message.sources.map(source=><a key={source.label+source.url} href={source.url} target="_blank" rel="noreferrer">{source.label}<ArrowUpRight size={12}/></a>)}</div>
