@@ -105,3 +105,46 @@ test("model rejection retries a second Groq model within the request budget", as
     assert.equal(r.body.mode,"ai"); assert.equal(models.length,2); assert.equal(models[1],"llama-3.3-70b-versatile");
   } finally { global.fetch=original; if(previous===undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY=previous; }
 });
+
+
+test("a primary timeout gets an independent backup model attempt", async () => {
+  const original = global.fetch;
+  const oldKey = process.env.GROQ_API_KEY;
+  process.env.GROQ_API_KEY = "test-placeholder";
+  const signals = [];
+  global.fetch = async (url, options) => {
+    signals.push(options.signal);
+    if (signals.length === 1) throw new DOMException("timed out", "TimeoutError");
+    return {ok:true,json:async()=>({choices:[{message:{content:"Backup AI response."}}]})};
+  };
+  try {
+    const r = reply();
+    await handler(request({socket:{remoteAddress:"timeout-retry"}}),r);
+    assert.equal(r.body.mode,"ai");
+    assert.equal(r.body.answer,"Backup AI response.");
+    assert.equal(signals.length,2);
+    assert.notEqual(signals[0],signals[1]);
+  } finally {
+    global.fetch = original;
+    if (oldKey === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = oldKey;
+  }
+});
+
+test("transient Groq gateway failures retry the backup; two timeouts remain transparent", async () => {
+  const original = global.fetch;
+  const oldKey = process.env.GROQ_API_KEY;
+  process.env.GROQ_API_KEY = "test-placeholder";
+  let calls = 0;
+  global.fetch = async () => ++calls===1 ? {ok:false,status:503} : {ok:true,json:async()=>({choices:[{message:{content:"Recovered."}}]})};
+  try {
+    const r=reply(); await handler(request({socket:{remoteAddress:"gateway-retry"}}),r);
+    assert.equal(r.body.mode,"ai"); assert.equal(calls,2);
+    calls=0;
+    global.fetch = async () => { calls++; throw new DOMException("timeout","TimeoutError"); };
+    const failed=reply(); await handler(request({socket:{remoteAddress:"both-timeout"}}),failed);
+    assert.equal(calls,2); assert.equal(failed.body.mode,"reference"); assert.equal(failed.body.reason,"provider_timeout");
+  } finally {
+    global.fetch=original;
+    if(oldKey===undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY=oldKey;
+  }
+});

@@ -42,7 +42,8 @@
   ],
   "functions": {
     "api/assistant.js": {
-      "maxDuration": 15
+      "maxDuration": 40
     }
   }
 }
+

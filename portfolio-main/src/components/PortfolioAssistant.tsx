@@ -106,10 +106,12 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
       const local = referenceAnswer(question,slug,previous);
       setMessages(prev=>[...prev,{role:"assistant" as const,content:local.answer,mode:local.mode,sources:local.sources,reason}].slice(-21));
     };
-    const timer = window.setTimeout(() => current.abort(), 13_000);
+    // Leave room for a Vercel cold start, both Groq attempts and transmission.
+    const timer = window.setTimeout(() => current.abort(), 50_000);
     try {
       const response = await fetch("/api/assistant", {
         method: "POST",
+        cache: "no-store",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({
           project: slug,
@@ -204,3 +206,4 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
     </dialog>
   </>;
 }
+
