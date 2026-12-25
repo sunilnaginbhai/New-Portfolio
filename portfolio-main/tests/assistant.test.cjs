@@ -48,7 +48,10 @@ test("sends bounded conversation and verified project data to Groq without expos
     assert.match(captured.payload.messages[0].content,/Current page: KYRIX/);
     assert.match(captured.payload.messages[0].content,/incomplete records|streamed records|stream/); assert(!captured.payload.messages[0].content.includes("Tolvès"));
     assert.equal(captured.payload.messages[1].role,"user");
-    assert.equal(captured.payload.max_completion_tokens,220);
+    assert.equal(captured.payload.model,"openai/gpt-oss-20b");
+    assert.equal(captured.payload.max_completion_tokens,600);
+    assert.equal(captured.payload.reasoning_effort,"low");
+    assert.equal(captured.payload.include_reasoning,false);
     assert.equal(r.headers["Cache-Control"],"no-store");
     assert(!JSON.stringify(r.body).includes("test-placeholder"));
   } finally {
@@ -102,7 +105,7 @@ test("model rejection retries a second Groq model within the request budget", as
   };
   try {
     const r=reply(); await handler(request({socket:{remoteAddress:"retry-model-test"}}),r);
-    assert.equal(r.body.mode,"ai"); assert.equal(models.length,2); assert.equal(models[1],"llama-3.3-70b-versatile");
+    assert.equal(r.body.mode,"ai"); assert.equal(models.length,2); assert.equal(models[0],"openai/gpt-oss-20b"); assert.equal(models[1],"openai/gpt-oss-120b");
   } finally { global.fetch=original; if(previous===undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY=previous; }
 });
 
@@ -146,5 +149,28 @@ test("transient Groq gateway failures retry the backup; two timeouts remain tran
   } finally {
     global.fetch=original;
     if(oldKey===undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY=oldKey;
+  }
+});
+
+
+test("legacy Groq environment model settings map to the supported replacements", async () => {
+  const original=global.fetch;
+  const oldKey=process.env.GROQ_API_KEY, oldModel=process.env.GROQ_MODEL;
+  process.env.GROQ_API_KEY="test-placeholder";
+  process.env.GROQ_MODEL="llama-3.3-70b-versatile";
+  let model;
+  global.fetch=async (url,options)=>{
+    const payload=JSON.parse(options.body);
+    model=payload.model;
+    return {ok:true,json:async()=>({choices:[{message:{content:"AI response."}}]})};
+  };
+  try {
+    const r=reply(); await handler(request({socket:{remoteAddress:"legacy-model-test"}}),r);
+    assert.equal(model,"openai/gpt-oss-120b");
+    assert.equal(r.body.mode,"ai");
+  } finally {
+    global.fetch=original;
+    if(oldKey===undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY=oldKey;
+    if(oldModel===undefined) delete process.env.GROQ_MODEL; else process.env.GROQ_MODEL=oldModel;
   }
 });
