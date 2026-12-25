@@ -7,7 +7,21 @@ import { referenceAnswer, type Source } from "@/lib/assistant-rag.cjs";
 import context from "@/data/assistant-context.json";
 
 type ProjectKey = keyof typeof context.projects;
-type Message = { role: "user" | "assistant"; content: string; mode?: "ai" | "reference"; sources?: Source[] };
+type Message = { role: "user" | "assistant"; content: string; mode?: "ai" | "reference"; sources?: Source[]; reason?: string };
+const referenceLabels: Record<string,string> = {
+  no_context:"No matching portfolio source",
+  not_configured:"Verified portfolio details · AI connection not configured",
+  provider_auth:"Verified portfolio details · AI credentials rejected",
+  provider_rate_limit:"Verified portfolio details · AI usage limit reached",
+  provider_model:"Verified portfolio details · model temporarily unavailable",
+  provider_timeout:"Verified portfolio details · AI request took too long",
+  provider_network:"Verified portfolio details · AI connection interrupted",
+  provider_error:"Verified portfolio details · AI provider temporarily unavailable",
+  browser_timeout:"Verified portfolio details · request timed out",
+  browser_error:"Verified portfolio details · assistant connection failed",
+  request_rejected:"Verified portfolio details · assistant request rejected",
+  request_limit:"Verified portfolio details · try again in a minute",
+};
 function Avatar({small=false}:{small?:boolean}) {
   return <span className={"assistant-avatar"+(small?" small":"")} aria-hidden="true"><img src="/media/sunil-patel.webp" alt="" width={small?28:44} height={small?28:44}/></span>;
 }
@@ -88,11 +102,11 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
     setError("");
     const question = history.at(-1)?.content || "";
     const previous = history.slice(0,-1).reverse().find(m=>m.role==="user")?.content || "";
-    const addReference = () => {
+    const addReference = (reason = "browser_error") => {
       const local = referenceAnswer(question,slug,previous);
-      setMessages(prev=>[...prev,{role:"assistant" as const,content:local.answer,mode:local.mode,sources:local.sources}].slice(-21));
+      setMessages(prev=>[...prev,{role:"assistant" as const,content:local.answer,mode:local.mode,sources:local.sources,reason}].slice(-21));
     };
-    const timer = window.setTimeout(() => current.abort(), 10_000);
+    const timer = window.setTimeout(() => current.abort(), 13_000);
     try {
       const response = await fetch("/api/assistant", {
         method: "POST",
@@ -107,17 +121,17 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
       if (controller.current !== current) return;
       if (!response.ok || !result || typeof result.answer !== "string") {
         if (response.status === 429) { setError("Please wait a minute before asking another AI question."); }
-        addReference();
+        addReference(response.status === 429 ? "request_limit" : response.status === 403 ? "request_rejected" : "browser_error");
         return;
       }
       // Links are restricted to the locally retrieved, public portfolio corpus.
       const available = referenceAnswer(question,slug,previous);
       const mode = result.mode === "ai" ? "ai" : "reference";
       const sources:Source[] = Array.isArray(result.sources) ? result.sources.filter((s:Source) => s && typeof s.label==="string" && typeof s.url==="string" && (s.url.startsWith("https://sunildev.me/") || s.url==="https://sunildev.me" || s.url.startsWith("https://github.com/sunilnaginbhai/"))).slice(0,5) : available.sources;
-      setMessages(prev => [...prev, {role:"assistant", content:result.answer, mode, sources}].slice(-21) as Message[]);
+      setMessages(prev => [...prev, {role:"assistant", content:result.answer, mode, sources, reason:typeof result.reason==="string"?result.reason:undefined}].slice(-21) as Message[]);
     } catch {
       if (controller.current === current) {
-        addReference();
+        addReference(current.signal.aborted?"browser_timeout":"browser_error");
       }
     } finally {
       window.clearTimeout(timer);
@@ -169,7 +183,7 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
           {message.role==="assistant"&&<div className="assistant-reply-label"><Avatar small/><span>{message.mode==="reference"?"Portfolio reference":"Portfolio guide"}</span>{message.mode==="ai"&&<span className="assistant-mode">AI</span>}</div>}
           {message.role==="user"&&<span className="assistant-you">You</span>}
           <p>{message.content}</p>
-          {message.role==="assistant"&&message.mode==="reference"&&<span className="assistant-reference-note">From verified portfolio details · AI unavailable</span>}
+          {message.role==="assistant"&&message.mode==="reference"&&<span className="assistant-reference-note">{referenceLabels[message.reason??""]??"Verified portfolio details · AI reply not available"}</span>}
           {!!message.sources?.length&&<details className="assistant-sources">
             <summary><BookOpen size={13}/> Sources ({message.sources.length})<ChevronDown size={14}/></summary>
             <div>{message.sources.map(source=><a key={source.label+source.url} href={source.url} target="_blank" rel="noreferrer">{source.label}<ArrowUpRight size={12}/></a>)}</div>
