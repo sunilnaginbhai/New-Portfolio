@@ -1,0 +1,244 @@
+{
+  "profile": {
+    "name": "Sunil Naginbhai Patel",
+    "location": "Gujarat, India",
+    "summary": "Full-stack developer and competitive programmer studying Computer Engineering at Government Engineering College, Modasa. Interested in software engineering internships.",
+    "skills": [
+      "React",
+      "TypeScript",
+      "JavaScript",
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "C++",
+      "LangGraph",
+      "Git",
+      "Next.js"
+    ],
+    "education": "B.E. Computer Engineering, GEC Modasa (GTU), June 2025–May 2029 expected; Sheryians Coding School Cohort 3.0; Aspire Leaders Program 2026 Graduate.",
+    "achievements": [
+      "Ryze Hacks 2026 — KYRIX",
+      "PromptWaves 2026 — SignalForge AI",
+      "IBM SkillsBuild Applied Data Science with Python",
+      "HackerRank Problem Solving (Basic)"
+    ],
+    "links": {
+      "portfolio": "https://sunildev.me",
+      "github": "https://github.com/sunilnaginbhai",
+      "linkedin": "https://www.linkedin.com/in/sunil-patel-5ab064384/",
+      "resume": "https://sunildev.me/assets/files/Sunil_Patel_Resume_v2.pdf",
+      "email": "mailto:sunilnaginbhai@gmail.com"
+    },
+    "questions": [
+      "What are Sunil’s strongest projects?",
+      "What is his technical stack?",
+      "How can I contact him for an internship?"
+    ]
+  },
+  "projects": {
+    "zevyq": {
+      "title": "Zevyq",
+      "repo": "https://github.com/sunilnaginbhai/Zevyq",
+      "overview": "AI chat workspace that organizes conversations into projects; each conversation has its own URL and supports streamed replies.",
+      "stack": [
+        "React",
+        "Redux Toolkit",
+        "Express",
+        "Node.js",
+        "MongoDB"
+      ],
+      "architecture": [
+        "React routes and feature-based API, state, hooks and UI layers manage projects and isolated streaming state.",
+        "Express routes → controllers → DAO → MongoDB models; AI services generate replies and titles.",
+        "Access JWTs live in memory; rotating refresh JWTs use HttpOnly cookies. Streams are parsed as SSE."
+      ],
+      "verification": "Conversation tests simulate a model failure after HTTP headers are sent and verify account isolation. Session tests cover refresh rotation and replay.",
+      "limits": "OAuth, email verification and password reset are not implemented.",
+      "questions": [
+        "How does Zevyq stream AI replies?",
+        "How does authentication work?",
+        "How does it handle interrupted responses?"
+      ]
+    },
+    "puls-cli": {
+      "title": "Puls-CLI Agent",
+      "repo": "https://github.com/sunilnaginbhai/puls-Ai-Agent-CLI-",
+      "overview": "Local-first coding assistant that uses a LangGraph agent and streamed terminal responses, with approval before workspace file changes.",
+      "stack": [
+        "Node.js",
+        "JavaScript",
+        "LangGraph"
+      ],
+      "architecture": [
+        "Interactive terminal routes user requests to the LangGraph agent and supported model providers.",
+        "Workspace tools present proposed edits and wait for an explicit approval decision before changing files.",
+        "Provider selection supports Groq, OpenAI, Gemini, OpenRouter and FreeLLMAPI; configuration can be supplied through environment variables."
+      ],
+      "verification": "Permission tests check that declined edits leave files untouched; a disposable folder is a practical demonstration.",
+      "limits": "Model access depends on the visitor’s own provider credentials and limits. The application runs locally in a chosen workspace.",
+      "questions": [
+        "How does the LangGraph agent work?",
+        "What happens when I decline an edit?",
+        "Which AI providers does Puls support?"
+      ]
+    },
+    "kyrix": {
+      "title": "KYRIX",
+      "repo": "https://github.com/sunilnaginbhai/KYRIX",
+      "overview": "Student learning workspace that turns available time and course materials into a revision schedule with tutor, notes, flashcards and quizzes.",
+      "stack": [
+        "React",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "Groq"
+      ],
+      "architecture": [
+        "Vite React frontend talks to an Express API; signed-in workspace state is saved to MongoDB.",
+        "Planner uses available days, session length and selected materials to propose tasks. Auto schedule can run without an AI key.",
+        "AI tutor and planner stream records; the parser buffers partial objects and rejects incomplete records."
+      ],
+      "verification": "Record tests cover split points, escaped quotes and nested objects; the study-flow test exercises the main user journey.",
+      "limits": "Scanned PDFs need OCR before upload; AI features require a configured provider, and auto schedule is the deterministic alternative.",
+      "questions": [
+        "How does KYRIX generate a study plan?",
+        "What happens if a streamed response is interrupted?",
+        "Which features work without an AI key?"
+      ]
+    },
+    "cartograph": {
+      "title": "CartoGraph",
+      "repo": "https://github.com/sunilnaginbhai/cartoGraph",
+      "overview": "Maps static import dependencies in public JavaScript and TypeScript repositories.",
+      "stack": [
+        "Next.js",
+        "TypeScript",
+        "ts-morph",
+        "Clerk",
+        "Supabase"
+      ],
+      "architecture": [
+        "Analysis pipeline fetches a public repository and selects source files.",
+        "ts-morph inspects imports, re-exports and dynamic imports; graph builder deduplicates edges and computes metrics.",
+        "Next.js workspace renders the dependency map and reports unresolved imports separately."
+      ],
+      "verification": "The parser fixture contains several import forms targeting the same file; the report preserves statements while the graph draws one edge.",
+      "limits": "Static maps show source relationships, not which code paths execute at runtime.",
+      "questions": [
+        "How does CartoGraph build its dependency graph?",
+        "How are unresolved imports handled?",
+        "Can the graph show runtime execution?"
+      ]
+    },
+    "signalforge": {
+      "title": "SignalForge AI",
+      "repo": "https://github.com/sunilnaginbhai/SignalForge-AI",
+      "overview": "Historical financial research prototype for PromptWaves that checks evidence against a selected cutoff date.",
+      "stack": [
+        "React",
+        "TypeScript",
+        "Express"
+      ],
+      "architecture": [
+        "React dashboard displays historical data, evidence checks, research perspectives and a paper portfolio.",
+        "Express API validates historical OHLCV, source cutoff dates and citations; deterministic constraints are applied to paper portfolios.",
+        "Optional model providers can suggest candidate claims, which must pass local citation validation."
+      ],
+      "verification": "Dataset validation rejects inconsistent OHLCV, duplicated records and evidence outside the cutoff.",
+      "limits": "Not a live market service; sample data can be synthetic. Model estimates are uncalibrated and the prototype is not an investment recommendation.",
+      "questions": [
+        "How does the cutoff date prevent hindsight?",
+        "How does SignalForge verify citations?",
+        "What are the prototype’s limitations?"
+      ]
+    },
+    "resume-analyzer": {
+      "title": "AI Resume Analyzer",
+      "repo": "https://github.com/sunilnaginbhai/AI-Resume-Analyzer",
+      "overview": "Compares a PDF résumé against a job description and displays category feedback, a summary and an ATS-style review score.",
+      "stack": [
+        "React",
+        "TypeScript",
+        "Puter.js"
+      ],
+      "architecture": [
+        "Upload route associates PDF, company and role with a job description.",
+        "Puter manages files, saved reviews and AI features; a PDF converter prepares the visual preview.",
+        "Results route shows feedback alongside the original document."
+      ],
+      "verification": "Demo with a fictional résumé and sample job description, verify feedback against the document.",
+      "limits": "ATS-style scores are review aids, not guarantees of employer outcomes. Use fictional documents when demonstrating.",
+      "questions": [
+        "How is a résumé analyzed?",
+        "What does the ATS score mean?",
+        "How does the app handle uploaded files?"
+      ]
+    },
+    "skymart": {
+      "title": "SkyMart",
+      "repo": "https://github.com/sunilnaginbhai/SkyMart-E-commerce",
+      "overview": "React shopping interface demonstrating catalog browsing, product details, cart and invoice.",
+      "stack": [
+        "React",
+        "Vite",
+        "React Context"
+      ],
+      "architecture": [
+        "Context provider loads sample products from DummyJSON and maintains active cart state.",
+        "Reusable catalog and cart components expose search, filters and product selection.",
+        "Invoice view renders selected items and pricing."
+      ],
+      "verification": "Add or remove products, compare the cart and invoice totals, and check responsive layouts.",
+      "limits": "Storefront demo uses sample data; it is not a live payment or fulfillment platform.",
+      "questions": [
+        "How is cart state managed?",
+        "Where does product data come from?",
+        "What can I test in the demo?"
+      ]
+    },
+    "dashboard": {
+      "title": "Productive Dashboard",
+      "repo": "https://github.com/sunilnaginbhai/Productive-Deshborde-",
+      "overview": "Browser productivity dashboard for goals, tasks, daily planning and focused Pomodoro sessions.",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "architecture": [
+        "Separate browser pages hold the goal, task list, planner and focus-timer interfaces.",
+        "Plain JavaScript keeps each tool’s state and user interactions separate.",
+        "No package installation is required; the repository can be served as static files."
+      ],
+      "verification": "Create a study goal, break it into tasks, plan a session and start the timer.",
+      "limits": "The documented project is a frontend exercise, not a multi-device sync service.",
+      "questions": [
+        "What is the study workflow?",
+        "Why did Sunil use plain JavaScript?",
+        "How do the tools fit together?"
+      ]
+    },
+    "tolves": {
+      "title": "Tolvès",
+      "repo": "https://github.com/sunilnaginbhai/responsive-tooleves-project-web-",
+      "overview": "Responsive tea storefront landing-page study focused on typography, imagery and scroll transitions.",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "architecture": [
+        "HTML structures navigation and product presentation.",
+        "Responsive CSS adapts typography and promotional sections across viewport widths.",
+        "Browser script adds scroll and interaction effects."
+      ],
+      "verification": "Compare the product sections and navigation on mobile and desktop.",
+      "limits": "Independent frontend learning exercise inspired by Two Leaves Tea; original brand and artwork remain their owners’ property.",
+      "questions": [
+        "What did Sunil practice in this project?",
+        "How does the layout adapt to mobile?",
+        "How are the visual transitions implemented?"
+      ]
+    }
+  }
+}
