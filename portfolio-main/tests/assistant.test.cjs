@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const handler = require("../api/assistant.js");
+const {retrieve, referenceAnswer}=require("../src/lib/assistant-rag.cjs");
 
 function reply() {
   return { code: 200, headers: {}, body: null,
@@ -22,10 +23,10 @@ test("assistant validates roles, project, origin and method before calling Groq"
   const r5 = reply(); await handler(request({body:{project:null,messages:[{role:"user",content:"x".repeat(901)}]}}),r5); assert.equal(r5.code,400);
 });
 
-test("missing credentials return a safe configuration error", async () => {
+test("missing credentials return a grounded reference instead of an error", async () => {
   const previous = process.env.GROQ_API_KEY;
   delete process.env.GROQ_API_KEY;
-  try { const r = reply(); await handler(request(),r); assert.equal(r.code,503); assert.match(r.body.error,/not configured/); }
+  try { const r = reply(); await handler(request(),r); assert.equal(r.code,200); assert.equal(r.body.mode,"reference"); assert.match(r.body.answer,/KYRIX/); assert(r.body.sources.length>0); }
   finally { if (previous !== undefined) process.env.GROQ_API_KEY = previous; }
 });
 
@@ -41,13 +42,13 @@ test("sends bounded conversation and verified project data to Groq without expos
   try {
     const r = reply(); await handler(request(),r);
     assert.equal(r.code,200);
-    assert.deepEqual(r.body,{answer:"KYRIX uses streamed records."});
+    assert.equal(r.body.answer,"KYRIX uses streamed records."); assert.equal(r.body.mode,"ai"); assert(r.body.sources.length>0);
     assert.equal(captured.url,"https://api.groq.com/openai/v1/chat/completions");
     assert.equal(captured.options.headers.Authorization,"Bearer test-placeholder");
     assert.match(captured.payload.messages[0].content,/Current page: KYRIX/);
-    assert.match(captured.payload.messages[0].content,/incomplete records/);
+    assert.match(captured.payload.messages[0].content,/incomplete records|streamed records|stream/); assert(!captured.payload.messages[0].content.includes("Tolvès"));
     assert.equal(captured.payload.messages[1].role,"user");
-    assert.equal(captured.payload.max_completion_tokens,300);
+    assert.equal(captured.payload.max_completion_tokens,220);
     assert.equal(r.headers["Cache-Control"],"no-store");
     assert(!JSON.stringify(r.body).includes("test-placeholder"));
   } finally {
@@ -64,7 +65,7 @@ test("provider errors are sanitized and burst requests are throttled", async () 
   try {
     for (let i = 0; i < 8; i++) {
       const r = reply(); await handler(request({socket:{remoteAddress:"burst-test"}}),r);
-      assert.equal(r.code,502);
+      assert.equal(r.code,200); assert.equal(r.body.mode,"reference");
       assert(!JSON.stringify(r.body).includes("provider secret detail"));
     }
     const limited = reply(); await handler(request({socket:{remoteAddress:"burst-test"}}),limited);
@@ -73,4 +74,20 @@ test("provider errors are sanitized and burst requests are throttled", async () 
     global.fetch = original;
     if (previous === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = previous;
   }
+});
+
+test("retrieval ranks profile tech stack, current project and explicit project overrides",()=>{
+  const profile=retrieve("What is his technical stack?",null);
+  assert.equal(profile.chunks[0].id,"profile-skills");
+  const scope=retrieve("How does this project handle a declined edit?","puls-cli");
+  assert.equal(scope.chunks[0].project,"puls-cli");
+  assert(scope.chunks.some(c=>/approval|declined/.test(c.text)));
+  const explicit=retrieve("Explain KYRIX architecture","zevyq");
+  assert.equal(explicit.chunks[0].project,"kyrix");
+  assert(explicit.chunks.length<=5);
+  assert(referenceAnswer("What is his technical stack?",null).answer.includes("React"));
+});
+test("retrieval avoids irrelevant reference context",()=>{
+  assert.equal(retrieve("What is the weather tomorrow?",null).chunks.length,0);
+  assert.equal(referenceAnswer("What is the weather tomorrow?",null).sources.length,0);
 });
