@@ -1,6 +1,6 @@
 import { pageMeta, StructuredData } from "@/lib/seo";
 import Image from "next/image";
-import { ArrowUpRight, Mail, FileText, School, GraduationCap } from "lucide-react";
+import { ArrowUpRight, Mail, FileText, School } from "lucide-react";
 import { skills } from "@/data/skills";
 import assistantContext from "@/data/assistant-context.json";
 import { SiGithub, SiLeetcode, SiCodeforces } from "react-icons/si";
@@ -48,14 +48,8 @@ export default function Home() {
         <div className="controls"><CommandMenu/><ThemeToggle/></div>
       </header>
 
-      <div className="intro">
-        <p>I’m {portfolio.fullName}, a full-stack developer and competitive programmer in Gujarat, India. I study computer engineering at <a href="#education">GEC Modasa</a>.</p>
-        <a href="#education" className="spi-highlight" aria-label={`Current SPI: ${assistantContext.profile.academics.currentSPI}. See education.`}>
-          <span className="spi-icon"><GraduationCap size={22}/></span>
-          <span className="spi-label"><span>Current SPI</span><small>Semester Performance Index · GTU</small></span>
-          <strong className="spi-value">{assistantContext.profile.academics.currentSPI}</strong>
-          <ArrowUpRight size={15} className="spi-arrow"/>
-        </a>
+      <div id="intro" className="intro">
+        <p>I’m {portfolio.fullName}, a full-stack developer and competitive programmer in Gujarat, India. I study computer engineering at <a href="#education">GEC Modasa</a> with a <strong className="cgpa-highlight">CGPA of {assistantContext.profile.academics.currentCPI}</strong>.</p>
         <a className="graduate" href="https://www.aspireleaders.org/program/aspire-leaders-program/">
           <Image src="/assets/images/featured/aspire.png" alt="" width={34} height={34}/>
           <span>Aspire Leaders Program (ALP) <strong>2026 Graduate</strong></span>
@@ -119,8 +113,7 @@ export default function Home() {
           <Image src="/assets/images/featured/collegelogo.png" width={54} height={54} alt=""/>
           <div><h3>Government Engineering College, Modasa</h3>
             <p>B.E. in Computer Engineering · Gujarat Technological University</p>
-            <p className="meta">June 2025 – May 2029 (expected)</p>
-            <p className="education-spi">Current SPI <strong>{assistantContext.profile.academics.currentSPI}</strong></p></div>
+            <p className="meta">June 2025 – May 2029 (expected)</p></div>
           <ArrowUpRight size={16}/>
         </a>
         <a className="study" href="https://sheryians.com/courses/69aaf85ed2c69a507ba793ad">
