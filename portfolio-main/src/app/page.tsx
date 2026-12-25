@@ -1,6 +1,6 @@
 import { pageMeta, StructuredData } from "@/lib/seo";
 import Image from "next/image";
-import { ArrowUpRight, Mail, FileText, School } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Mail, FileText, School } from "lucide-react";
 import { skills } from "@/data/skills";
 import assistantContext from "@/data/assistant-context.json";
 import { SiGithub, SiLeetcode, SiCodeforces } from "react-icons/si";
@@ -24,7 +24,7 @@ const certificates = [
   ["google","Google","Fund My Crazy: Build Night Edition","Google%20fund%20my%20crazy%20certificate%20Sunil%20Naginbhai%202.pdf"],
   ["hackerrank","HackerRank","Problem Solving (Basic)","https://www.hackerrank.com/certificates/79249cd999e4"],
 ];
-const statement = "I built two ways to work with AI. Zevyq keeps conversations together by project. Puls runs in my terminal.";
+const statement = "AI tools, full-stack apps and developer workflows.";
 
 function Section({id,title,children}:{id:string;title:string;children:React.ReactNode}) {
   return <section id={id} tabIndex={-1}>
@@ -55,13 +55,10 @@ export default function Home() {
           <span>Aspire Leaders Program (ALP) <strong>2026 Graduate</strong></span>
           <ArrowUpRight size={15}/>
         </a>
-        <ul>
-          <li>I build web apps with React, TypeScript and Node.js.</li>
-          <li>I built <a href="/projects/zevyq/">Zevyq</a> for AI conversations and <a href="/projects/puls-cli/">Puls-CLI Agent</a> for coding in the terminal.</li>
-          <li>I compete in C++ on LeetCode and Codeforces. <a href="#dsa">See my contest history</a>.</li>
-        </ul>
-        <div className="actions">
-          <SoftPillButton as="a" href={portfolio.resume} target="_blank" rel="noreferrer" variant="primary"><FileText/>View resume</SoftPillButton>
+        <p className="availability"><span aria-hidden="true"/> Open to software engineering internships</p>
+        <div className="actions intro-actions">
+          <SoftPillButton as="a" href="#projects" variant="primary">Explore projects<ArrowRight/></SoftPillButton>
+          <SoftPillButton as="a" href={portfolio.resume} target="_blank" rel="noreferrer"><FileText/>View resume</SoftPillButton>
           <SoftPillButton as="a" href={"mailto:"+portfolio.email}><Mail/>Send an email</SoftPillButton>
         </div>
         <div className="mt-3" />
@@ -75,6 +72,16 @@ export default function Home() {
         </div>
       </div>
 
+      <Section id="projects" title="Projects">
+        <p className="statement">{statement.split(" ").map((word,i)=><span key={i}>{word} </span>)}</p>
+        <ProjectsGrid/>
+      </Section>
+      <Section id="skills" title="Skills">
+        {skills.map(({id,title,items})=><div key={id} id={id} tabIndex={-1} className="skills reveal">
+          <h3>{title}</h3>
+          {items.map(item=><span key={item}>{item}</span>)}
+        </div>)}
+      </Section>
       <Section id="github" title="GitHub Activity"><GithubGraph/></Section>
       <Section id="dsa" title="DSA &amp; Competitive Programming">
         <LeetCodeActivity/>
@@ -86,16 +93,6 @@ export default function Home() {
       <Section id="hackathons" title="Hackathons">
         <a className="entry" href="/projects/kyrix/"><div><h3>Ryze Hacks 2026</h3><p>KYRIX · A study planner that fits revision around classes and exams</p></div><ArrowUpRight size={17}/></a>
         <a className="entry" href="/projects/signalforge/"><div><h3>PromptWaves 2026</h3><p>SignalForge AI · Checking market claims against dated sources</p></div><ArrowUpRight size={17}/></a>
-      </Section>
-      <Section id="skills" title="Skills">
-        {skills.map(({id,title,items})=><div key={id} id={id} tabIndex={-1} className="skills reveal">
-          <h3>{title}</h3>
-          {items.map(item=><span key={item}>{item}</span>)}
-        </div>)}
-      </Section>
-      <Section id="projects" title="Projects">
-        <p className="statement">{statement.split(" ").map((word,i)=><span key={i}>{word} </span>)}</p>
-        <ProjectsGrid/>
       </Section>
       <Section id="notes" title="Project notes">
         <details><summary>How does Puls handle a rejected edit?</summary>

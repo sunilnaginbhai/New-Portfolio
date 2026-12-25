@@ -8,7 +8,8 @@ import { projectsData } from "@/data/projectsData";
 
 const keywords:Record<string,string>={
   "#dsa":"leetcode codeforces competitive programming rating",
-  "#notes":"puls zevyq signalforge", "#education":"college modasa school vidyalaya sheryians",
+  "#notes":"puls zevyq signalforge", "#education":"college modasa school vidyalaya sheryians cgpa cpi spi 8.40",
+  "#projects":"case studies portfolio live demos source code",
   "#certificates":"certificates ibm hackerrank google promptwaves", "#github":"contributions activity"
 };
 const commands = [
@@ -107,3 +108,4 @@ export function CopyEmail() {
     catch { setStatus("Select the address to copy it"); }
   }}>{status==="Copied" ? <Check size={15}/> : <Copy size={15}/>}<span role="status">{status}</span></button>;
 }
+

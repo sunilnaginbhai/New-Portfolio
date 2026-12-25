@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X, Search } from "lucide-react";
 import { projectsData, type Project } from "@/data/projectsData";
 
 export function Showcase({project}:{project:Project}) {
@@ -61,6 +61,7 @@ export function ProjectCard({ project }: {project: Project}) {
         <p>{project.description}</p>
         <div className="meta">{project.tech.join(" · ")}</div>
         <div className="project-links">
+          <Link href={`/projects/${project.slug}/`} aria-label={"Case study for "+project.title}>Case study <ArrowRight size={13}/></Link>
           {project.live && <a href={project.live} target="_blank" rel="noreferrer" aria-label={"Live site for "+project.title}>Live site</a>}
           <a href={project.repo} target="_blank" rel="noreferrer" aria-label={"Source code for "+project.title}>Source code</a>
         </div>
@@ -99,14 +100,30 @@ export function ProjectsGrid() {
 
 export function Directory() {
   const [category, setCategory] = useState("All");
-  const projects = projectsData.filter(p => category === "All" || p.categories.includes(category));
+  const [query, setQuery] = useState("");
+  const [liveOnly, setLiveOnly] = useState(false);
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const projects = projectsData.filter(p => {
+    const searchable = [p.title,p.topic,p.description,...p.tech,...p.categories].join(" ").toLowerCase();
+    return (category === "All" || p.categories.includes(category)) && (!liveOnly || Boolean(p.live)) && terms.every(t=>searchable.includes(t));
+  });
+  function clear() { setQuery(""); setCategory("All"); setLiveOnly(false); }
   return <>
+    <div className="directory-tools">
+      <label className="project-search">
+        <Search size={17}/>
+        <input aria-label="Search projects" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects or technologies…" />
+        {query && <button type="button" aria-label="Clear project search" onClick={()=>setQuery("")}><X size={16}/></button>}
+      </label>
+      <label className="live-filter"><input type="checkbox" checked={liveOnly} onChange={e=>setLiveOnly(e.target.checked)}/> Live demos only</label>
+    </div>
     <div role="group" aria-label="Filter projects" className="filters">
       {["All","Full-stack","AI","Frontend","Developer tools"].map(name=>
         <button key={name} aria-pressed={category===name} onClick={()=>setCategory(name)}>{name}</button>
       )}
     </div>
-    <span role="status" className="sr-only">{projects.length} projects shown</span>
-    <div className="directory">{projects.map(p => <ProjectCard project={p} key={p.slug}/>)}</div>
+    <p role="status" className="directory-count">{projects.length} of {projectsData.length} projects</p>
+    {projects.length ? <div className="directory">{projects.map(p => <ProjectCard project={p} key={p.slug}/>)}</div> :
+      <div className="directory-empty"><h2>No matching projects</h2><p>Try another technology or clear your filters.</p><button type="button" onClick={clear}>Clear filters</button></div>}
   </>;
 }
