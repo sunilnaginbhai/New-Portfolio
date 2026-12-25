@@ -183,13 +183,13 @@ test("basic profile questions retrieve the exact verified name, including from p
   }
 });
 test("SPI and misspelled CGPA route to the academic source without conflating the metrics",()=>{
-  for (const q of ["what is his gcpa","What is his CGPA?","current SPI", "What is his GPA?","What is his CPI?"]) {
+  for (const q of ["what is his gcpa","What is his CGPA?","current SPI", "What is his GPA?","What is his CPI?", "What is his CPA?"]) {
     const result=retrieve(q,"zevyq");
     assert.equal(result.chunks[0].id,"profile-academics");
     const answer=referenceAnswer(q,"zevyq").answer;
     assert.match(answer,/SPI\) is 8\.30/);
-    assert.match(answer,/cumulative GPA \(CGPA\/CPI\) has not been published/);
-    assert.equal(result.sources[0].url,"https://sunildev.me/#education");
+    assert.match(answer,/cumulative grade \(CPI, displayed as CGPA on his portfolio\) is 8\.40/);
+    assert.equal(result.sources[0].url,"https://sunildev.me/#intro");
   }
 });
 test("profile grade and name requests send the exact facts to the AI provider",async()=>{
@@ -205,7 +205,7 @@ test("profile grade and name requests send the exact facts to the AI provider",a
       const r=reply();await handler(request({body:{project:null,messages:[{role:"user",content:question}]},socket:{remoteAddress:"academic-profile-test"}}),r);
       assert.equal(r.body.mode,"ai");
     }
-    assert.match(prompts[0],/8\.30/); assert.match(prompts[0],/has not been published/);
+    assert.match(prompts[0],/8\.30/); assert.match(prompts[0],/8\.40/);
     assert.match(prompts[1],/Sunil Naginbhai Patel/);
   } finally {global.fetch=original;if(oldKey===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldKey;}
 });
