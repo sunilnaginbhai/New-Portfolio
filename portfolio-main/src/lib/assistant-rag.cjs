@@ -19,11 +19,11 @@ function add(id, project, title, kind, text, url, tags="") {
   chunks.push({id,project,title,kind,text:body,url,tokens,frequency});
 }
 const p = data.profile;
-const academicText = "Sunil Patel's current Semester Performance Index (SPI) is " + p.academics.currentSPI +
-  ". This is a semester-specific result, not a cumulative grade. " +
-  (p.academics.cgpa === null ? "His cumulative GPA (CGPA/CPI) has not been published in this portfolio." : "His cumulative GPA is " + p.academics.cgpa + ".");
+const academicText = "Sunil Patel's current cumulative grade (CPI, displayed as CGPA on his portfolio) is " + p.academics.currentCPI +
+  ". His current Semester Performance Index (SPI) is " + p.academics.currentSPI +
+  ". SPI is semester-specific; CPI/CGPA is cumulative. Both are owner-confirmed scores.";
 add("profile-identity",null,"Sunil Patel","Full name","His full name is " + p.name + ". " + p.summary,p.links.portfolio,"name identity who introduction full name");
-add("profile-academics",null,"Sunil Patel","Academic performance",academicText,p.links.portfolio+"/#education","spi sgpa cgpa gcpa gpa cpi grade grades semester result academic performance score");
+add("profile-academics",null,"Sunil Patel","Academic performance",academicText,p.links.portfolio+"/#intro","spi sgpa cgpa gcpa cpa gpa cpi grade grades semester result academic performance score");
 add("profile-overview",null,"Sunil Patel","Profile",p.name+". "+p.summary+" Based in "+p.location+".",p.links.portfolio,"overview developer background introduction");
 add("profile-skills",null,"Sunil Patel","Technical stack",p.skills.join(", ")+".",p.links.portfolio,"technical tech technology skills stack languages frameworks expertise");
 add("profile-education",null,"Sunil Patel","Education",p.education,p.links.portfolio,"college degree study student");
@@ -61,7 +61,7 @@ function retrieve(query, currentProject=null, previous="") {
   // Exact profile-field routing handles short questions where stopword removal
   // leaves only a single token ("name", "SPI", or the common "gcpa" typo).
   const normalized=normalize(q);
-  const academicIntent=/\b(spi|sgpa|cgpa|gcpa|gpa|cpi|semester performance index|cumulative grade|academic (?:performance|score|result|grade|grades)|grades|semester result)\b/.test(normalized);
+  const academicIntent=/\b(spi|sgpa|cgpa|gcpa|cpa|gpa|cpi|semester performance index|cumulative grade|academic (?:performance|score|result|grade|grades)|grades|semester result)\b/.test(normalized);
   const identityIntent= /\b(?:his|sunil s|sunil|patel s|patel) (?:full |real |actual )?name\b/.test(normalized) ||
     /^(?:what is |whats |what s )?(?:the |his )?(?:full |real )?name$/.test(normalized) ||
     /\bwho is (?:sunil|he|sunil patel)\b/.test(normalized);
