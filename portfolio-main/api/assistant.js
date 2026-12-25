@@ -106,9 +106,16 @@ async function handler(req, res) {
   }
   const primary = process.env.GROQ_MODEL?.trim() || "llama-3.1-8b-instant";
   const models = [...new Set([primary,"llama-3.3-70b-versatile"])];
-  const signal = AbortSignal.timeout(10_000);
-  try {
-    for (const model of models) {
+  // Give each model its own deadline: a slow primary must not consume the
+  // backup's request budget. Keep the total below Vercel's function limit.
+  const started = Date.now();
+  const deadline = started + 28_000;
+  let lastReason = "provider_model";
+  for (const model of models) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) return fallback("provider_timeout");
+    const signal = AbortSignal.timeout(Math.min(14_000, remaining));
+    try {
       const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
@@ -124,19 +131,26 @@ async function handler(req, res) {
       if (!response.ok) {
         // Only log status, never the provider body, key, or conversation.
         console.warn("[portfolio-assistant] Groq HTTP " + response.status);
+        // Release the connection before trying a backup model.
+        await response.body?.cancel().catch(() => {});
         if (response.status === 401 || response.status === 403) return fallback("provider_auth");
         if (response.status === 429) return fallback("provider_rate_limit");
-        if (response.status === 400 || response.status === 404) continue;
+        if (response.status === 400 || response.status === 404) { lastReason = "provider_model"; continue; }
+        if (response.status === 408 || response.status === 504) { lastReason = "provider_timeout"; continue; }
+        if (response.status >= 500) { lastReason = "provider_error"; continue; }
         return fallback("provider_error");
       }
       const result = await response.json();
       const answer = result.choices?.[0]?.message?.content;
-      if (typeof answer !== "string" || !answer.trim()) continue;
+      if (typeof answer !== "string" || !answer.trim()) { lastReason = "provider_model"; continue; }
+      console.info("[portfolio-assistant] AI response completed in " + (Date.now() - started) + "ms");
       return res.status(200).json({ answer: answer.trim().slice(0, 1800), mode:"ai", sources:retrieved.sources });
+    } catch (error) {
+      lastReason = signal.aborted || error?.name === "TimeoutError" || error?.name === "AbortError" ? "provider_timeout" : "provider_network";
+      console.warn("[portfolio-assistant] Model attempt: " + lastReason);
     }
-    return fallback("provider_model");
-  } catch (error) {
-    return fallback(signal.aborted || error?.name === "TimeoutError" || error?.name === "AbortError" ? "provider_timeout" : "provider_network");
   }
+  return fallback(lastReason);
 }
 module.exports = handler;
+
