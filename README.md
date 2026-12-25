@@ -35,3 +35,13 @@ Adapted from [Paras’s portfolio](https://github.com/Paras-ydv/portfolio/tree/c
 The banner uses India time. March through May brings summer light, June through October brings monsoon rain and November through February brings winter colors. The calendar is a visual convention, independent of actual weather. Reduced motion keeps the seasonal palette and hides particles.
 
 The education and graduate marks come from [GEC Modasa](https://www.gecmodasa.ac.in/), [Sheryians](https://www.sheryians.com/) and [Aspire Institute](https://www.aspireleaders.org/). Zevyq previews use the project frontend with sample chats. Puls previews render its terminal output with an example workspace. Edit the two featured projects in the project list to change their preview pairs.
+
+## Portfolio AI assistant
+
+The floating assistant follows the currently viewed project. Public project facts, architecture, testing notes, limitations and suggested questions live in `portfolio-main/src/data/assistant-context.json`. Update that file whenever a project's implementation changes. Project pages use the same data, and the Vercel serverless function supplies it to Groq as verified reference context.
+
+Set `GROQ_API_KEY` under the Vercel project's **Settings → Environment Variables** (Preview and Production as appropriate). Optionally set `GROQ_MODEL`; the default is `llama-3.1-8b-instant`. Redeploy after changing environment variables. Never include a real key in Git, a client-side `NEXT_PUBLIC_` variable, or browser code. Rotate any exposed key. For local end-to-end development use `vercel dev` with a local, ignored environment file or Vercel environment variables; plain Next.js static development does not serve the Vercel function.
+
+The public POST `/api/assistant` endpoint validates message roles, size, project IDs and same-origin browser requests, caps model output and applies a best-effort per-instance request limit. The endpoint has no tools or access to private repositories. For public production use configure a durable Vercel Firewall/API rate limit and Groq usage controls; the in-memory limiter alone is not distributed protection. Visitors are informed that their questions are sent to AI. Conversation history is in React state only; opening a different project starts a new session.
+
+Run `node --test tests/assistant.test.cjs` inside `portfolio-main` to test the server handler with a mocked provider.

@@ -8,6 +8,7 @@ import "lenis/dist/lenis.css";
 import "./globals.css";
 import { portfolio } from "~/portfolio.config";
 import { Motion } from "@/components/Motion";
+import { PortfolioAssistant } from "@/components/PortfolioAssistant";
 
 export const metadata: Metadata = {
   metadataBase: new URL(portfolio.url),
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider attribute="class" storageKey="portfolio-theme" defaultTheme="system" enableSystem>
           <Motion />
           {children}
+          <PortfolioAssistant/>
         </ThemeProvider>
         {process.env.VERCEL_ENV==="production" && process.env.ENABLE_ANALYTICS==="true" && <Analytics/>}
       </body>
