@@ -1,11 +1,12 @@
 "use client";
 
 import type Lenis from "lenis";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 export function Motion() {
   const pathname = usePathname();
+  const progressBar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let dispose: (() => void) | undefined;
@@ -13,6 +14,7 @@ export function Motion() {
     async function configure() {
       const version = ++generation;
       dispose?.();
+      dispose = undefined;
       if (reduced.matches) return;
       const {default: SmoothScroll} = await import("lenis");
       if (version !== generation) return;
@@ -35,7 +37,7 @@ export function Motion() {
           observer.unobserve(entry.target);
         }
       });
-      document.querySelectorAll(".heading, .reveal").forEach(el => observer.observe(el));
+      document.querySelectorAll(".heading, .reveal, .entry, .study, .project .caption, .graduate").forEach(el => observer.observe(el));
       const cards = Array.from(document.querySelectorAll<HTMLElement>(".stack-card"));
       const statement = document.querySelector<HTMLElement>(".statement");
       const words = statement?.querySelectorAll<HTMLElement>("span");
@@ -70,7 +72,108 @@ export function Motion() {
     }
     configure();
     reduced.addEventListener("change",configure);
-    return () => { dispose?.(); reduced.removeEventListener("change",configure); };
+    return () => { generation++; dispose?.(); reduced.removeEventListener("change",configure); };
   },[pathname]);
-  return null;
+  // Keep these enhancements independent of the smooth-scroll library.
+  useEffect(() => {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const fine = matchMedia("(hover: hover) and (pointer: fine)");
+    const banner = document.querySelector<HTMLElement>(".banner");
+    let bannerVisible = true;
+    let scrollFrame = 0;
+    let pointerFrame = 0;
+    let active: HTMLElement | null = null;
+    let pending: HTMLElement | null = null;
+    let pointerX = 0, pointerY = 0;
+
+    const paintProgress = () => {
+      scrollFrame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const fraction = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      if (progressBar.current) progressBar.current.style.transform = `scaleX(${fraction})`;
+    };
+    const scheduleProgress = () => {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(paintProgress);
+    };
+    const pageSize = new ResizeObserver(scheduleProgress);
+    pageSize.observe(document.body);
+
+    const reset = (node: HTMLElement | null) => {
+      if (!node) return;
+      node.classList.remove("vfx-active");
+      for (const name of ["--vfx-x", "--vfx-y", "--vfx-dx", "--vfx-dy"]) node.style.removeProperty(name);
+    };
+    const clearPointer = () => {
+      cancelAnimationFrame(pointerFrame);
+      pointerFrame = 0;
+      pending = null;
+      reset(active);
+      active = null;
+    };
+    const paintPointer = () => {
+      pointerFrame = 0;
+      if (active !== pending) {
+        reset(active);
+        active = pending;
+      }
+      if (!active) return;
+      const bounds = active.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const clamp = (v: number) => Math.max(0, Math.min(1, v));
+      const x = clamp((pointerX - bounds.left) / bounds.width);
+      const y = clamp((pointerY - bounds.top) / bounds.height);
+      active.style.setProperty("--vfx-x", `${x * 100}%`);
+      active.style.setProperty("--vfx-y", `${y * 100}%`);
+      active.style.setProperty("--vfx-dx", `${(x - .5) * 12}px`);
+      active.style.setProperty("--vfx-dy", `${(y - .5) * 8}px`);
+      active.classList.add("vfx-active");
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!fine.matches || reduced.matches || event.pointerType === "touch" ||
+          !(event.target instanceof Element) || event.target.closest("dialog")) {
+        clearPointer();
+        return;
+      }
+      pending = event.target.closest<HTMLElement>(".banner, .project .preview, .project .showcase");
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (!pointerFrame) pointerFrame = requestAnimationFrame(paintPointer);
+    };
+
+    const syncBanner = () => banner?.classList.toggle("vfx-paused", !bannerVisible || document.hidden);
+    const visibility = () => { syncBanner(); clearPointer(); };
+    const bannerObserver = new IntersectionObserver(([entry]) => {
+      bannerVisible = entry.isIntersecting;
+      syncBanner();
+    });
+    if (banner) bannerObserver.observe(banner);
+
+    scheduleProgress();
+    syncBanner();
+    window.addEventListener("scroll", scheduleProgress, { passive: true });
+    window.addEventListener("resize", scheduleProgress);
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    document.documentElement.addEventListener("pointerleave", clearPointer);
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("blur", clearPointer);
+    reduced.addEventListener("change", clearPointer);
+    fine.addEventListener("change", clearPointer);
+    return () => {
+      cancelAnimationFrame(scrollFrame);
+      clearPointer();
+      pageSize.disconnect();
+      bannerObserver.disconnect();
+      banner?.classList.remove("vfx-paused");
+      window.removeEventListener("scroll", scheduleProgress);
+      window.removeEventListener("resize", scheduleProgress);
+      window.removeEventListener("pointermove", onPointer);
+      document.documentElement.removeEventListener("pointerleave", clearPointer);
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("blur", clearPointer);
+      reduced.removeEventListener("change", clearPointer);
+      fine.removeEventListener("change", clearPointer);
+    };
+  }, [pathname]);
+
+  return <div ref={progressBar} className="motion-progress" aria-hidden="true" />;
 }
