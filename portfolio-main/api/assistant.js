@@ -57,7 +57,13 @@ function sameOrigin(req) {
   // This is a browser cross-origin guard, not authentication or a global rate limit.
   if (!req.headers.origin) return true;
   try {
-    return new URL(req.headers.origin).host === req.headers.host;
+    const origin = new URL(req.headers.origin);
+    if (origin.host === req.headers.host) return true;
+    // Vercel forwards the original host when serving a custom domain.
+    const forwarded = String(req.headers["x-forwarded-host"] || "").split(",")[0].trim();
+    return process.env.VERCEL === "1" && origin.protocol === "https:" &&
+      origin.host === forwarded &&
+      ["sunildev.me","www.sunildev.me","new-sunil-portfolio.vercel.app"].includes(origin.host);
   } catch { return false; }
 }
 
@@ -86,36 +92,51 @@ async function handler(req, res) {
   const question = input.messages.at(-1).content;
   const previous = input.messages.slice(0,-1).reverse().find(m=>m.role==="user")?.content || "";
   const retrieved = retrieve(question,input.project,previous);
-  const fallback = () => res.status(200).json(referenceAnswer(question,input.project,previous));
+  const fallback = (reason) => {
+    if (reason!=="no_context") console.warn("[portfolio-assistant] " + reason);
+    return res.status(200).json({...referenceAnswer(question,input.project,previous),reason});
+  };
   const key = process.env.GROQ_API_KEY?.trim();
-  if (!key || !retrieved.chunks.length) return fallback();
+  if (!retrieved.chunks.length) return fallback("no_context");
+  if (!key) return fallback("not_configured");
   const ip = String(req.headers["x-vercel-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim().slice(0, 64);
   if (!allowRequest(ip)) {
     res.setHeader("Retry-After", "60");
     return res.status(429).json({ error: "Too many questions. Please try again in a minute." });
   }
+  const primary = process.env.GROQ_MODEL?.trim() || "llama-3.1-8b-instant";
+  const models = [...new Set([primary,"llama-3.3-70b-versatile"])];
+  const signal = AbortSignal.timeout(10_000);
   try {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "llama-3.1-8b-instant",
-        messages: [{ role: "system", content: systemPrompt(input.project,retrieved) }, ...input.messages],
-        max_completion_tokens: 220,
-        temperature: 0.25,
-        stream: false
-      }),
-      signal: AbortSignal.timeout(7_000)
-    });
-    if (!response.ok) {
-      return fallback();
+    for (const model of models) {
+      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "system", content: systemPrompt(input.project,retrieved) }, ...input.messages],
+          max_completion_tokens: 220,
+          temperature: 0.25,
+          stream: false
+        }),
+        signal
+      });
+      if (!response.ok) {
+        // Only log status, never the provider body, key, or conversation.
+        console.warn("[portfolio-assistant] Groq HTTP " + response.status);
+        if (response.status === 401 || response.status === 403) return fallback("provider_auth");
+        if (response.status === 429) return fallback("provider_rate_limit");
+        if (response.status === 400 || response.status === 404) continue;
+        return fallback("provider_error");
+      }
+      const result = await response.json();
+      const answer = result.choices?.[0]?.message?.content;
+      if (typeof answer !== "string" || !answer.trim()) continue;
+      return res.status(200).json({ answer: answer.trim().slice(0, 1800), mode:"ai", sources:retrieved.sources });
     }
-    const result = await response.json();
-    const answer = result.choices?.[0]?.message?.content;
-    if (typeof answer !== "string" || !answer.trim()) throw new Error("Empty model reply");
-    return res.status(200).json({ answer: answer.trim().slice(0, 1800), mode:"ai", sources:retrieved.sources });
-  } catch {
-    return fallback();
+    return fallback("provider_model");
+  } catch (error) {
+    return fallback(signal.aborted || error?.name === "TimeoutError" || error?.name === "AbortError" ? "provider_timeout" : "provider_network");
   }
 }
 module.exports = handler;

@@ -26,7 +26,7 @@ test("assistant validates roles, project, origin and method before calling Groq"
 test("missing credentials return a grounded reference instead of an error", async () => {
   const previous = process.env.GROQ_API_KEY;
   delete process.env.GROQ_API_KEY;
-  try { const r = reply(); await handler(request(),r); assert.equal(r.code,200); assert.equal(r.body.mode,"reference"); assert.match(r.body.answer,/KYRIX/); assert(r.body.sources.length>0); }
+  try { const r = reply(); await handler(request(),r); assert.equal(r.code,200); assert.equal(r.body.mode,"reference"); assert.equal(r.body.reason,"not_configured"); assert.match(r.body.answer,/KYRIX/); assert(r.body.sources.length>0); }
   finally { if (previous !== undefined) process.env.GROQ_API_KEY = previous; }
 });
 
@@ -65,7 +65,7 @@ test("provider errors are sanitized and burst requests are throttled", async () 
   try {
     for (let i = 0; i < 8; i++) {
       const r = reply(); await handler(request({socket:{remoteAddress:"burst-test"}}),r);
-      assert.equal(r.code,200); assert.equal(r.body.mode,"reference");
+      assert.equal(r.code,200); assert.equal(r.body.mode,"reference"); assert.equal(r.body.reason,"provider_auth");
       assert(!JSON.stringify(r.body).includes("provider secret detail"));
     }
     const limited = reply(); await handler(request({socket:{remoteAddress:"burst-test"}}),limited);
@@ -90,4 +90,18 @@ test("retrieval ranks profile tech stack, current project and explicit project o
 test("retrieval avoids irrelevant reference context",()=>{
   assert.equal(retrieve("What is the weather tomorrow?",null).chunks.length,0);
   assert.equal(referenceAnswer("What is the weather tomorrow?",null).sources.length,0);
+});
+
+test("model rejection retries a second Groq model within the request budget", async () => {
+  const original=global.fetch; const previous=process.env.GROQ_API_KEY;
+  process.env.GROQ_API_KEY="test-placeholder";
+  const models=[];
+  global.fetch=async (url,options)=>{
+    models.push(JSON.parse(options.body).model);
+    return models.length===1?{ok:false,status:404}:{ok:true,json:async()=>({choices:[{message:{content:"Verified answer."}}]})};
+  };
+  try {
+    const r=reply(); await handler(request({socket:{remoteAddress:"retry-model-test"}}),r);
+    assert.equal(r.body.mode,"ai"); assert.equal(models.length,2); assert.equal(models[1],"llama-3.3-70b-versatile");
+  } finally { global.fetch=original; if(previous===undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY=previous; }
 });
