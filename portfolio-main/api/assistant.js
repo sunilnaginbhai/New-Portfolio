@@ -104,8 +104,15 @@ async function handler(req, res) {
     res.setHeader("Retry-After", "60");
     return res.status(429).json({ error: "Too many questions. Please try again in a minute." });
   }
-  const primary = process.env.GROQ_MODEL?.trim() || "llama-3.1-8b-instant";
-  const models = [...new Set([primary,"llama-3.3-70b-versatile"])];
+  // Groq retired these Llama models for non-enterprise accounts in August 2026.
+  const configured = process.env.GROQ_MODEL?.trim();
+  const replacements = {
+    "llama-3.1-8b-instant": "openai/gpt-oss-20b",
+    "llama-3.3-70b-versatile": "openai/gpt-oss-120b"
+  };
+  const primary = (configured && (Object.hasOwn(replacements, configured) ? replacements[configured] : configured)) || "openai/gpt-oss-20b";
+  const backup = primary === "openai/gpt-oss-120b" ? "openai/gpt-oss-20b" : "openai/gpt-oss-120b";
+  const models = [primary, backup];
   // Give each model its own deadline: a slow primary must not consume the
   // backup's request budget. Keep the total below Vercel's function limit.
   const started = Date.now();
@@ -116,13 +123,16 @@ async function handler(req, res) {
     if (remaining <= 0) return fallback("provider_timeout");
     const signal = AbortSignal.timeout(Math.min(14_000, remaining));
     try {
+      const isGptOss = model === "openai/gpt-oss-20b" || model === "openai/gpt-oss-120b";
       const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
         body: JSON.stringify({
           model,
           messages: [{ role: "system", content: systemPrompt(input.project,retrieved) }, ...input.messages],
-          max_completion_tokens: 220,
+          // GPT-OSS accounts for reasoning tokens in the completion budget.
+          max_completion_tokens: isGptOss ? 600 : 220,
+          ...(isGptOss ? { reasoning_effort: "low", include_reasoning: false } : {}),
           temperature: 0.25,
           stream: false
         }),
