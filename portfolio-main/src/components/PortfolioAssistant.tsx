@@ -2,17 +2,21 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowUp, MessageCircle, Sparkles, X, RotateCcw, ArrowUpRight } from "lucide-react";
+import { ArrowUp, MessageCircle, X, RotateCcw, ArrowUpRight, BookOpen, ChevronDown } from "lucide-react";
+import { referenceAnswer, type Source } from "@/lib/assistant-rag.cjs";
 import context from "@/data/assistant-context.json";
 
 type ProjectKey = keyof typeof context.projects;
-type Message = { role: "user" | "assistant"; content: string };
+type Message = { role: "user" | "assistant"; content: string; mode?: "ai" | "reference"; sources?: Source[] };
+function Avatar({small=false}:{small?:boolean}) {
+  return <span className={"assistant-avatar"+(small?" small":"")} aria-hidden="true"><img src="/media/sunil-patel.webp" alt="" width={small?28:44} height={small?28:44}/></span>;
+}
 const MAX_MESSAGE = 900;
 const OPEN_EVENT = "portfolio-assistant:open";
 
 export function AskProjectButton({title}: {title: string}) {
   return <button type="button" className="ask-project" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
-    <Sparkles size={15}/> Ask AI about {title}<ArrowUpRight size={14}/>
+    <MessageCircle size={15}/> Ask about {title}<ArrowUpRight size={14}/>
   </button>;
 }
 
@@ -37,7 +41,7 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [offline, setOffline] = useState(false);
+
 
   useEffect(() => {
     const show = () => {
@@ -47,9 +51,18 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
         title.current?.focus({preventScroll:true});
       }
     };
+    const viewport = window.visualViewport;
+    const resize = () => {
+      if (viewport && dialog.current) {
+        dialog.current.style.setProperty("--assistant-available", Math.max(220,viewport.height) + "px");
+        dialog.current.style.setProperty("--assistant-inset", Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop) + "px");
+      }
+    };
+    resize(); viewport?.addEventListener("resize",resize); viewport?.addEventListener("scroll",resize);
     window.addEventListener(OPEN_EVENT, show);
     return () => {
       window.removeEventListener(OPEN_EVENT, show);
+      viewport?.removeEventListener("resize",resize); viewport?.removeEventListener("scroll",resize);
       controller.current?.abort();
     };
   }, []);
@@ -64,7 +77,6 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
     setMessages([]);
     setDraft("");
     setError("");
-    setOffline(false);
     setBusy(false);
   }
 
@@ -74,8 +86,13 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
     controller.current = current;
     setBusy(true);
     setError("");
-    setOffline(false);
-    const timer = window.setTimeout(() => current.abort(), 19_000);
+    const question = history.at(-1)?.content || "";
+    const previous = history.slice(0,-1).reverse().find(m=>m.role==="user")?.content || "";
+    const addReference = () => {
+      const local = referenceAnswer(question,slug,previous);
+      setMessages(prev=>[...prev,{role:"assistant" as const,content:local.answer,mode:local.mode,sources:local.sources}].slice(-21));
+    };
+    const timer = window.setTimeout(() => current.abort(), 10_000);
     try {
       const response = await fetch("/api/assistant", {
         method: "POST",
@@ -89,14 +106,18 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
       const result = await response.json().catch(() => null);
       if (controller.current !== current) return;
       if (!response.ok || !result || typeof result.answer !== "string") {
-        setError(typeof result?.error === "string" ? result.error : "The AI assistant is unavailable right now.");
-        setOffline(response.status === 503 || response.status === 404);
+        if (response.status === 429) { setError("Please wait a minute before asking another AI question."); }
+        addReference();
         return;
       }
-      setMessages(prev => [...prev, {role:"assistant", content:result.answer}].slice(-21) as Message[]);
+      // Links are restricted to the locally retrieved, public portfolio corpus.
+      const available = referenceAnswer(question,slug,previous);
+      const mode = result.mode === "ai" ? "ai" : "reference";
+      const sources:Source[] = Array.isArray(result.sources) ? result.sources.filter((s:Source) => s && typeof s.label==="string" && typeof s.url==="string" && (s.url.startsWith("https://sunildev.me/") || s.url==="https://sunildev.me" || s.url.startsWith("https://github.com/sunilnaginbhai/"))).slice(0,5) : available.sources;
+      setMessages(prev => [...prev, {role:"assistant", content:result.answer, mode, sources}].slice(-21) as Message[]);
     } catch {
       if (controller.current === current) {
-        setError(current.signal.aborted ? "The request timed out. Try again." : "Could not reach the assistant. Please try again.");
+        addReference();
       }
     } finally {
       window.clearTimeout(timer);
@@ -120,15 +141,15 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
   return <>
     <button type="button" className="assistant-launch" aria-label="Open AI portfolio assistant" aria-expanded={open}
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
-      <MessageCircle size={20}/><span>Ask AI</span><span className="assistant-spark" aria-hidden="true"/>
+      <Avatar small/><span>Ask AI</span>
     </button>
     <dialog ref={dialog} className="assistant-dialog" data-lenis-prevent aria-labelledby="assistant-title"
       onClick={event => { if (event.target === dialog.current) dialog.current?.close(); }}
       onClose={() => setOpen(false)}>
       <header className="assistant-head">
-        <span className="assistant-mark" aria-hidden="true"><Sparkles size={20}/></span>
+        <Avatar/>
         <div className="assistant-heading">
-          <h2 ref={title} tabIndex={-1} id="assistant-title">Portfolio assistant</h2>
+          <h2 ref={title} tabIndex={-1} id="assistant-title">Sunil’s portfolio guide</h2>
           <p>{project ? `Context: ${project.title}` : "Sunil Patel · Projects & skills"}</p>
         </div>
         <button className="assistant-icon" type="button" title="New conversation" aria-label="New conversation" onClick={reset}><RotateCcw size={16}/></button>
@@ -136,7 +157,7 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
       </header>
       <div ref={log} className="assistant-log" role="log" aria-live="polite" aria-label="Conversation">
         {!messages.length && <div className="assistant-welcome">
-          <h3>{project ? `Ask about ${project.title}` : "What would you like to know?"}</h3>
+          <h3>{project ? `Explore ${project.title}` : "Hi, I’m your portfolio guide."}</h3>
           <p>{project?.overview ?? "Explore Sunil’s projects, technical skills, engineering decisions and internship availability."}</p>
           <div className="assistant-suggestions">
             {prompts.map(question => <button type="button" key={question} onClick={() => send(question)}>
@@ -145,14 +166,17 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
           </div>
         </div>}
         {messages.map((message, index) => <div key={index} className={`assistant-message ${message.role}`}>
-          <span>{message.role === "user" ? "You" : "Assistant"}</span><p>{message.content}</p>
+          {message.role==="assistant"&&<div className="assistant-reply-label"><Avatar small/><span>{message.mode==="reference"?"Portfolio reference":"Portfolio guide"}</span>{message.mode==="ai"&&<span className="assistant-mode">AI</span>}</div>}
+          {message.role==="user"&&<span className="assistant-you">You</span>}
+          <p>{message.content}</p>
+          {message.role==="assistant"&&message.mode==="reference"&&<span className="assistant-reference-note">From verified portfolio details · AI unavailable</span>}
+          {!!message.sources?.length&&<details className="assistant-sources">
+            <summary><BookOpen size={13}/> Sources ({message.sources.length})<ChevronDown size={14}/></summary>
+            <div>{message.sources.map(source=><a key={source.label+source.url} href={source.url} target="_blank" rel="noreferrer">{source.label}<ArrowUpRight size={12}/></a>)}</div>
+          </details>}
         </div>)}
-        {busy && <div className="assistant-thinking" role="status"><i/><i/><i/><span>Thinking…</span></div>}
-        {error && <div className="assistant-error" role="alert">
-          <p>{error}</p>
-          {offline && project && <div className="assistant-offline"><strong>Project reference (not an AI response)</strong><p>{project.overview}</p><ul>{project.architecture.map(item=><li key={item}>{item}</li>)}</ul></div>}
-          <button type="button" disabled={busy} onClick={() => void request(messages)}>Retry</button>
-        </div>}
+        {busy && <div className="assistant-thinking" role="status"><Avatar small/><i/><i/><i/><span>Reading portfolio context…</span></div>}
+        {error && <div className="assistant-error" role="status"><p>{error}</p></div>}
       </div>
       <form className="assistant-form" onSubmit={submit}>
         <div className="assistant-composer">
@@ -161,7 +185,7 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
             onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {event.preventDefault(); send(draft);} }}/>
           <button type="submit" aria-label="Send question" disabled={!draft.trim() || busy}><ArrowUp size={18}/></button>
         </div>
-        <p className="assistant-note">Powered by Groq · Questions are sent to AI. Avoid sharing private information.</p>
+        <p className="assistant-note">Groq + portfolio retrieval · Avoid sharing private information.</p>
       </form>
     </dialog>
   </>;
