@@ -435,3 +435,18 @@ body { transition:color .4s,background-color .65s }
   .assistant-form { padding:10px 12px 9px; }
   .assistant-message p { font-size:13px; }
 }
+
+
+
+/* A high-contrast academic highlight that follows the portfolio theme. */
+.spi-highlight { display:flex; align-items:center; gap:12px; margin:16px 0 12px; padding:12px 14px; width:100%; border:1px solid color-mix(in srgb,var(--focus) 35%,var(--edge)); border-radius:10px; background:linear-gradient(105deg,color-mix(in srgb,var(--focus) 8%,var(--bg)),var(--panel)); text-decoration:none !important; transition:border-color .2s,transform .2s }
+.spi-highlight:hover { border-color:var(--focus); transform:translateY(-1px) }
+.spi-icon { display:grid; place-items:center; width:42px; height:42px; border:1px solid color-mix(in srgb,var(--focus) 28%,var(--edge)); border-radius:9px; background:var(--bg); color:var(--focus); flex:none }
+.spi-label { display:flex; flex-direction:column; flex:1; min-width:0; line-height:1.35; font-weight:650 }
+.spi-label small { color:var(--muted); font-size:12px; font-weight:400; margin-top:3px }
+.spi-value { color:var(--focus); font-family:var(--font-mono); font-size:clamp(25px,4vw,34px); font-weight:700; letter-spacing:-.07em; line-height:1; font-variant-numeric:tabular-nums; flex:none }
+.spi-arrow { color:var(--muted) }
+.education-spi { margin-top:6px; font-size:13px }
+.education-spi strong { margin-left:5px; color:var(--focus); font-family:var(--font-mono) }
+@media(max-width:420px) { .spi-highlight { padding:10px; gap:8px } .spi-icon { width:34px; height:34px } .spi-icon svg { width:19px } .spi-label small { font-size:11px } }
+@media(prefers-reduced-motion:reduce) { .spi-highlight { transition:none } .spi-highlight:hover { transform:none } }
