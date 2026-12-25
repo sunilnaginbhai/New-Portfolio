@@ -6,10 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "typecheck": "tsc --noEmit",
-    "predev": "node scripts/media.mjs",
-    "prebuild": "node scripts/media.mjs",
+    "predev": "node scripts/sync-assistant-site.cjs && node scripts/media.mjs",
+    "prebuild": "node scripts/sync-assistant-site.cjs && node scripts/media.mjs",
     "postbuild": "node scripts/cards.cjs && npm run seo:check",
-    "seo:check": "node scripts/check-seo.cjs"
+    "seo:check": "node scripts/check-seo.cjs",
+    "rag:sync": "node scripts/sync-assistant-site.cjs"
   },
   "dependencies": {
     "@fontsource-variable/doto": "^5.3.1",

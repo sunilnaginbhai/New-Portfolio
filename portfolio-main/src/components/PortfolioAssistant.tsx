@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUp, MessageCircle, X, RotateCcw, ArrowUpRight, BookOpen, ChevronDown, Copy, Check } from "lucide-react";
 import { referenceAnswer, type Source } from "@/lib/assistant-rag.cjs";
 import context from "@/data/assistant-context.json";
 
 type ProjectKey = keyof typeof context.projects;
-type Message = { role: "user" | "assistant"; content: string; mode?: "ai" | "reference"; sources?: Source[]; reason?: string };
+type Message = { id:number; role: "user" | "assistant"; content: string; mode?: "ai" | "reference"; sources?: Source[]; reason?: string };
 const referenceLabels: Record<string,string> = {
   no_context:"No matching portfolio source",
   not_configured:"Verified portfolio details · AI connection not configured",
@@ -22,21 +22,62 @@ const referenceLabels: Record<string,string> = {
   request_rejected:"Verified portfolio details · assistant request rejected",
   request_limit:"Verified portfolio details · try again in a minute",
 };
-// Render a small, safe subset of formatting as React text. No raw HTML, links,
- // or code execution from provider output.
-function inlineFormat(line:string) {
-  return line.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g).filter(Boolean).map((part,index)=>
-    part.startsWith("**") && part.endsWith("**") ? <strong key={index}>{part.slice(2,-2)}</strong> :
-    part.startsWith("`") && part.endsWith("`") ? <code key={index}>{part.slice(1,-1)}</code> : part);
-}
-function ReplyBody({content}:{content:string}) {
+// Parse supported Markdown into safe semantic React nodes. The full answer
+// is received before reveal; no incomplete Markdown is shown and no HTML is run.
+function ReplyBody({content,animate}:{content:string;animate:boolean}) {
+  const [revealing,setRevealing]=useState(animate);
+  const count=Math.max(1,content.match(/\S+/g)?.length??1);
+  const step=Math.min(32,1900/count);
+  useEffect(()=>{
+    if(!animate||matchMedia("(prefers-reduced-motion: reduce)").matches){setRevealing(false);return;}
+    const timer=window.setTimeout(()=>setRevealing(false),Math.min(2200,count*step+180));
+    return ()=>window.clearTimeout(timer);
+  },[animate,count,step]);
+  let wordIndex=0;
+  function words(value:string) {
+    return value.split(/(\s+)/).filter(Boolean).map((word,index)=>{
+      if(/^\s+$/.test(word)) return word;
+      const delay=Math.min(1900,wordIndex++*step);
+      return <span key={index} className="reply-word" style={{"--word-delay":`${delay}ms`} as CSSProperties}>{word}</span>;
+    });
+  }
+  function inline(line:string) {
+    return line.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*)/g).filter(Boolean).map((part,index)=>
+      part.startsWith("**")&&part.endsWith("**")?<strong key={index}>{words(part.slice(2,-2))}</strong>:
+      part.startsWith("`")&&part.endsWith("`")?<code key={index}>{words(part.slice(1,-1))}</code>:
+      part.startsWith("*")&&part.endsWith("*")?<em key={index}>{words(part.slice(1,-1))}</em>:<span key={index}>{words(part)}</span>);
+  }
+  const blocks=[];
   const lines=content.split(/\r?\n/);
-  return <div className="assistant-answer">{lines.map((line,index)=>{
-    const bullet=line.match(/^\s*(?:[-*•] |\d+[.)] )(.*)$/);
-    if(!line.trim()) return <div key={index} className="reply-gap"/>;
-    if(bullet) return <div key={index} className="reply-bullet"><span aria-hidden="true">•</span><span>{inlineFormat(bullet[1])}</span></div>;
-    return <div key={index}>{inlineFormat(line.replace(/^#{1,6}\s+/,""))}</div>;
-  })}</div>;
+  for(let i=0;i<lines.length;){
+    const line=lines[i];
+    if(!line.trim()){i++;continue;}
+    if(/^\s*```/.test(line)){
+      const first=i,code=[]; i++;
+      while(i<lines.length&&!/^\s*```/.test(lines[i]))code.push(lines[i++]);
+      if(i<lines.length)i++;
+      blocks.push(<pre key={first}><code>{words(code.join("\n"))}</code></pre>);continue;
+    }
+    const heading=line.match(/^#{1,6}\s+(.+)/);
+    if(heading){blocks.push(<h3 key={i}>{inline(heading[1])}</h3>);i++;continue;}
+    const item=line.match(/^\s*([-*•]|\d+[.)])\s+(.+)/);
+    if(item){
+      const ordered=/^\d/.test(item[1]); const first=i, items=[];
+      while(i<lines.length){
+        const next=lines[i].match(/^\s*([-*•]|\d+[.)])\s+(.+)/);
+        if(!next||/^\d/.test(next[1])!==ordered)break;
+        items.push(<li key={i}>{inline(next[2])}</li>);i++;
+      }
+      blocks.push(ordered?<ol key={first} start={parseInt(item[1],10)}>{items}</ol>:<ul key={first}>{items}</ul>);continue;
+    }
+    const first=i,paragraph=[line];i++;
+    while(i<lines.length&&lines[i].trim()&&!/^\s*(?:#{1,6}\s|[-*•]\s|\d+[.)]\s|```)/.test(lines[i]))paragraph.push(lines[i++]);
+    blocks.push(<p key={first}>{inline(paragraph.join("\n"))}</p>);
+  }
+  return <div className="assistant-response">
+    <div className={"assistant-answer"+(revealing?" is-revealing":"")}>{blocks}</div>
+    {revealing&&<button type="button" className="show-answer" onClick={()=>setRevealing(false)}>Show full answer</button>}
+  </div>;
 }
 const retryable = new Set(["provider_timeout","provider_network","provider_error","provider_model","browser_timeout","browser_error"]);
 function Avatar({small=false}:{small?:boolean}) {
@@ -67,6 +108,7 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
   const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const controller = useRef<AbortController | null>(null);
+  const sequence=useRef(0);
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
@@ -123,7 +165,8 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
     const previous = history.slice(0,-1).reverse().find(m=>m.role==="user")?.content || "";
     const addReference = (reason = "browser_error") => {
       const local = referenceAnswer(question,slug,previous);
-      setMessages(prev=>[...prev,{role:"assistant" as const,content:local.answer,mode:local.mode,sources:local.sources,reason}].slice(-21));
+      const id=++sequence.current;
+      setMessages(prev=>[...prev,{id,role:"assistant" as const,content:local.answer,mode:local.mode,sources:local.sources,reason}].slice(-21));
     };
     // Leave room for a Vercel cold start, both Groq attempts and transmission.
     const timer = window.setTimeout(() => current.abort(), 50_000);
@@ -149,7 +192,8 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
       const available = referenceAnswer(question,slug,previous);
       const mode = result.mode === "ai" ? "ai" : "reference";
       const sources:Source[] = Array.isArray(result.sources) ? result.sources.filter((s:Source) => s && typeof s.label==="string" && typeof s.url==="string" && (s.url.startsWith("https://sunildev.me/") || s.url==="https://sunildev.me" || s.url.startsWith("https://github.com/sunilnaginbhai/"))).slice(0,5) : available.sources;
-      setMessages(prev => [...prev, {role:"assistant", content:result.answer, mode, sources, reason:typeof result.reason==="string"?result.reason:undefined}].slice(-21) as Message[]);
+      const id=++sequence.current;
+      setMessages(prev => [...prev, {id,role:"assistant", content:result.answer, mode, sources, reason:typeof result.reason==="string"?result.reason:undefined}].slice(-21) as Message[]);
     } catch {
       if (controller.current === current) {
         addReference(current.signal.aborted?"browser_timeout":"browser_error");
@@ -166,7 +210,7 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
   function send(value: string) {
     const content = value.trim().slice(0, MAX_MESSAGE);
     if (!content || controller.current) return;
-    const history: Message[] = [...messages, {role:"user" as const, content}].slice(-20);
+    const history: Message[] = [...messages, {id:++sequence.current,role:"user" as const, content}].slice(-20);
     setMessages(history);
     setCopyStatus(null);
     setDraft("");
@@ -204,17 +248,17 @@ function AssistantSession({slug}: {slug: ProjectKey | null}) {
       <div ref={log} className="assistant-log" role="log" aria-live="polite" aria-label="Conversation">
         {!messages.length && <div className="assistant-welcome">
           <h3>{project ? `Explore ${project.title}` : "Hi, I’m your portfolio guide."}</h3>
-          <p>{project?.overview ?? "Explore Sunil’s projects, technical skills, engineering decisions and internship availability."}</p>
+          <p>{project?.overview ?? "Ask about Sunil’s projects, technical skills, education, achievements, academic scores or internship availability."}</p>
           <div className="assistant-suggestions">
             {prompts.map(question => <button type="button" key={question} onClick={() => send(question)}>
               {question}<ArrowUpRight size={14}/>
             </button>)}
           </div>
         </div>}
-        {messages.map((message, index) => <div key={index} className={`assistant-message ${message.role}`}>
+        {messages.map((message, index) => <div key={message.id} className={`assistant-message ${message.role}`}>
           {message.role==="assistant"&&<div className="assistant-reply-label"><Avatar small/><span>{message.mode==="reference"?"Portfolio reference":"Portfolio guide"}</span>{message.mode==="ai"&&<span className="assistant-mode">AI</span>}</div>}
           {message.role==="user"&&<span className="assistant-you">You</span>}
-          {message.role==="assistant"?<ReplyBody content={message.content}/>:<p>{message.content}</p>}
+          {message.role==="assistant"?<ReplyBody content={message.content} animate={message.mode==="ai"}/>:<p>{message.content}</p>}
           {message.role==="assistant"&&message.mode==="reference"&&<span className="assistant-reference-note">{referenceLabels[message.reason??""]??"Verified portfolio details · AI reply not available"}</span>}
           {message.role==="assistant"&&<div className="assistant-reply-actions">
             <button type="button" onClick={()=>void copyReply(message,index)} aria-label="Copy response">{copyStatus?.index===index&&copyStatus.text==="Copied"?<Check size={13}/>:<Copy size={13}/>}<span>{copyStatus?.index===index?copyStatus.text:"Copy"}</span></button>

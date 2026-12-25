@@ -484,3 +484,28 @@ body { transition:color .4s,background-color .65s }
   .filters button { min-height:38px }
   .assistant-reply-actions button { min-height:34px }
 }
+
+/* Conversational typography, semantic response formatting, and a gentle
+   word reveal. The surrounding portfolio keeps its original Geist theme. */
+.assistant-dialog { font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; font-size:14px; }
+.assistant-response { width:100%; min-width:0 }
+.assistant-answer { font-family:inherit;font-size:14.5px;line-height:1.7;letter-spacing:-.01em;background:transparent;border:0;border-radius:0;padding:3px 2px;white-space:normal }
+.assistant-answer>p { background:none!important;border:0!important;padding:0!important;margin:0 0 10px;border-radius:0!important;font:inherit!important;white-space:pre-wrap }
+.assistant-answer>p:last-child { margin-bottom:0 }
+.assistant-answer h3 { font-size:15px;font-weight:700;margin:12px 0 6px;letter-spacing:-.02em;line-height:1.45 }
+.assistant-answer h3:first-child { margin-top:0 }
+.assistant-answer ul,.assistant-answer ol { padding-left:22px;margin:5px 0 12px;white-space:pre-wrap }
+.assistant-answer ul { list-style:disc }
+.assistant-answer ol { list-style:decimal }
+.assistant-answer li+li { margin-top:4px }
+.assistant-answer pre { max-width:100%;overflow-x:auto;white-space:pre-wrap;padding:9px 11px;background:var(--panel);border:1px solid var(--edge);border-radius:8px }
+.assistant-answer pre code { background:none;border:0;padding:0 }
+.assistant-answer em { font-style:italic }
+.assistant-answer .reply-word { display:inline }
+.assistant-answer.is-revealing .reply-word { animation:reply-word-in .16s ease-out both;animation-delay:var(--word-delay,0ms) }
+@keyframes reply-word-in { from {opacity:0} to {opacity:1} }
+.show-answer { font-size:11px;color:var(--focus);text-decoration:underline;text-underline-offset:3px;padding:5px 2px;margin-top:3px }
+.assistant-reply-label { font-size:12px }
+.assistant-composer textarea { font-family:inherit }
+@media(max-width:640px) { .assistant-answer {font-size:14px;line-height:1.65} }
+@media(prefers-reduced-motion:reduce) { .assistant-answer.is-revealing .reply-word {animation:none} .show-answer {display:none} }
