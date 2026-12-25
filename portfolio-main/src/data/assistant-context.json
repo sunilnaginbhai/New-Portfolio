@@ -32,8 +32,13 @@
     "questions": [
       "What are Sunil’s strongest projects?",
       "What is his technical stack?",
+      "What is his current SPI?",
       "How can I contact him for an internship?"
-    ]
+    ],
+    "academics": {
+      "currentSPI": "8.30",
+      "cgpa": null
+    }
   },
   "projects": {
     "zevyq": {

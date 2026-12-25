@@ -19,7 +19,12 @@ function add(id, project, title, kind, text, url, tags="") {
   chunks.push({id,project,title,kind,text:body,url,tokens,frequency});
 }
 const p = data.profile;
-add("profile-overview",null,"Sunil Patel","Profile",p.summary+" Based in "+p.location+".",p.links.portfolio,"overview developer background introduction");
+const academicText = "Sunil Patel's current Semester Performance Index (SPI) is " + p.academics.currentSPI +
+  ". This is a semester-specific result, not a cumulative grade. " +
+  (p.academics.cgpa === null ? "His cumulative GPA (CGPA/CPI) has not been published in this portfolio." : "His cumulative GPA is " + p.academics.cgpa + ".");
+add("profile-identity",null,"Sunil Patel","Full name","His full name is " + p.name + ". " + p.summary,p.links.portfolio,"name identity who introduction full name");
+add("profile-academics",null,"Sunil Patel","Academic performance",academicText,p.links.portfolio+"/#education","spi sgpa cgpa gcpa gpa cpi grade grades semester result academic performance score");
+add("profile-overview",null,"Sunil Patel","Profile",p.name+". "+p.summary+" Based in "+p.location+".",p.links.portfolio,"overview developer background introduction");
 add("profile-skills",null,"Sunil Patel","Technical stack",p.skills.join(", ")+".",p.links.portfolio,"technical tech technology skills stack languages frameworks expertise");
 add("profile-education",null,"Sunil Patel","Education",p.education,p.links.portfolio,"college degree study student");
 add("profile-achievements",null,"Sunil Patel","Achievements",p.achievements.join("\n"),p.links.portfolio,"hackathon certification achievement");
@@ -53,6 +58,20 @@ function retrieve(query, currentProject=null, previous="") {
   const q=String(query||"").slice(0,900);
   const explicit=projectIn(q);
   const previousProjects=projectIn(previous);
+  // Exact profile-field routing handles short questions where stopword removal
+  // leaves only a single token ("name", "SPI", or the common "gcpa" typo).
+  const normalized=normalize(q);
+  const academicIntent=/\b(spi|sgpa|cgpa|gcpa|gpa|cpi|semester performance index|cumulative grade|academic (?:performance|score|result|grade|grades)|grades|semester result)\b/.test(normalized);
+  const identityIntent= /\b(?:his|sunil s|sunil|patel s|patel) (?:full |real |actual )?name\b/.test(normalized) ||
+    /^(?:what is |whats |what s )?(?:the |his )?(?:full |real )?name$/.test(normalized) ||
+    /\bwho is (?:sunil|he|sunil patel)\b/.test(normalized);
+  const profileFields=[];
+  if(!explicit.length && identityIntent && !/\b(college|university|school|project|company|repository|repo|app|website)\b/.test(normalized)) profileFields.push("profile-identity");
+  if(!explicit.length && academicIntent) profileFields.push("profile-academics");
+  if(profileFields.length){
+    const selectedChunks=profileFields.map(id=>chunks.find(c=>c.id===id)).map(({id,project,title,kind,text,url})=>({id,project,title,kind,text,url}));
+    return {chunks:selectedChunks,sources:selectedChunks.map(c=>({label:c.title+" · "+c.kind,url:c.url}))};
+  }
   const followUp=/^(and |also |what about|how about|why |how |does it|can it|is it|what if|what else)/i.test(q.trim());
   const profileIntent=/\b(his|sunil|your|he|portfolio)\b/i.test(q) && /\b(education|college|contact|skills|stack|technical|resume|internship|job|hire|achievement)\b/i.test(q);
   const active=explicit.length?explicit:profileIntent?[]:currentProject&&Object.hasOwn(data.projects,currentProject)?[currentProject]:followUp?previousProjects:[];
@@ -95,6 +114,9 @@ function referenceAnswer(query,project,previous="") {
   const result=retrieve(query,project,previous);
   if(!result.chunks.length)return {answer:"I can help you explore Sunil's projects, skills, education or contact information. Try asking about his technical stack or a named project.",mode:"reference",sources:[]};
   const main=result.chunks[0];
+  if(result.chunks.every(c=>c.id==="profile-identity"||c.id==="profile-academics")){
+    return {answer:result.chunks.map(c=>c.text).join("\n\n"),mode:"reference",sources:result.sources};
+  }
   const supplement=result.chunks.find(c=>c.id!==main.id && c.project===main.project && c.kind!==main.kind && (c.kind==="Overview"||c.kind==="Architecture"||c.kind==="Verification"));
   const parts=[main.title+" — "+main.kind+"\n"+main.text];
   if(supplement&&parts[0].length<420)parts.push(supplement.kind+"\n"+supplement.text);
@@ -102,3 +124,4 @@ function referenceAnswer(query,project,previous="") {
   return {answer:parts.join("\n\n").slice(0,1700),mode:"reference",sources:used.map(c=>({label:c.title+" · "+c.kind,url:c.url}))};
 }
 module.exports={retrieve,referenceAnswer};
+

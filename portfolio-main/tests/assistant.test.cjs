@@ -174,3 +174,38 @@ test("legacy Groq environment model settings map to the supported replacements",
     if(oldModel===undefined) delete process.env.GROQ_MODEL; else process.env.GROQ_MODEL=oldModel;
   }
 });
+
+test("basic profile questions retrieve the exact verified name, including from project pages",()=>{
+  for (const q of ["what is his name","What is Sunil's full name?","name","Who is Sunil?"]) {
+    const result=retrieve(q,"kyrix");
+    assert.equal(result.chunks[0].id,"profile-identity");
+    assert.match(referenceAnswer(q,"kyrix").answer,/Sunil Naginbhai Patel/);
+  }
+});
+test("SPI and misspelled CGPA route to the academic source without conflating the metrics",()=>{
+  for (const q of ["what is his gcpa","What is his CGPA?","current SPI", "What is his GPA?","What is his CPI?"]) {
+    const result=retrieve(q,"zevyq");
+    assert.equal(result.chunks[0].id,"profile-academics");
+    const answer=referenceAnswer(q,"zevyq").answer;
+    assert.match(answer,/SPI\) is 8\.30/);
+    assert.match(answer,/cumulative GPA \(CGPA\/CPI\) has not been published/);
+    assert.equal(result.sources[0].url,"https://sunildev.me/#education");
+  }
+});
+test("profile grade and name requests send the exact facts to the AI provider",async()=>{
+  const original=global.fetch; const oldKey=process.env.GROQ_API_KEY;
+  process.env.GROQ_API_KEY="test-placeholder";
+  const prompts=[];
+  global.fetch=async(url,options)=>{
+    prompts.push(JSON.parse(options.body).messages[0].content);
+    return {ok:true,json:async()=>({choices:[{message:{content:"Verified answer."}}]})};
+  };
+  try {
+    for(const question of ["what is his gcpa","what is his name"]){
+      const r=reply();await handler(request({body:{project:null,messages:[{role:"user",content:question}]},socket:{remoteAddress:"academic-profile-test"}}),r);
+      assert.equal(r.body.mode,"ai");
+    }
+    assert.match(prompts[0],/8\.30/); assert.match(prompts[0],/has not been published/);
+    assert.match(prompts[1],/Sunil Naginbhai Patel/);
+  } finally {global.fetch=original;if(oldKey===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=oldKey;}
+});
