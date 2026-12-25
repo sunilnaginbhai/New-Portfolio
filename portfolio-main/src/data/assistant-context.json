@@ -32,12 +32,12 @@
     "questions": [
       "What are Sunil’s strongest projects?",
       "What is his technical stack?",
-      "What is his current SPI?",
+      "What is his current CGPA?",
       "How can I contact him for an internship?"
     ],
     "academics": {
       "currentSPI": "8.30",
-      "cgpa": null
+      "currentCPI": "8.40"
     }
   },
   "projects": {
